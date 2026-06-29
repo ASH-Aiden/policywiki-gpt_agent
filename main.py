@@ -142,18 +142,11 @@ def main():
                     pdf["text"]
 
                 )
-
-                result = analyzer.analyze(
-
-                    clean_text
-
-                )
-
                 writer.write(
 
-                    result,
+                    report,
 
-                    report
+                    clean_text
 
                 )
 
