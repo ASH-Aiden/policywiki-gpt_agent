@@ -10,11 +10,10 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
-from typing import Iterable
 
 import feedparser
 
-from collector.models import ReportMetadata
+from src.common.models import ReportMetadata
 
 
 logger = logging.getLogger(__name__)
@@ -145,6 +144,9 @@ class RSSCollector:
 
         )
 
+for report in reports:
+    logger.info(report.title)
+        
         return reports
 
     def _parse_entry(
@@ -157,23 +159,17 @@ class RSSCollector:
 
         title = item.title.strip()
 
-        if not self._is_target(
 
-            title
+published = getattr(item, "published", None)
 
-        ):
+if published is None:
+    published = getattr(item, "updated", None)
 
-            return None
+if published is None:
+    published = datetime.now().astimezone().isoformat()
 
-        if not hasattr(
-
-            item,
-
-            "published",
-
-        ):
-
-            return None
+published = parsedate_to_datetime(published)
+   
 
         published = parsedate_to_datetime(
 
