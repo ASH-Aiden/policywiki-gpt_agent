@@ -3,49 +3,57 @@ Policy Intelligence
 
 Main Entry
 
-Version 0.1
+v0.1
 """
 
-import logging
-
 from src.collector.rss.config import RSSConfig
-from src.collector.rss.database import RSSDatabase
-from src.collector.rss.downloader import Downloader
-from src.collector.rss.filter import ReportFilter
 from src.collector.rss.rss_collector import RSSCollector
 
+from src.database.database import RSSDatabase
 
-logging.basicConfig(
+from src.collector.downloader import Downloader
 
-    level=logging.INFO,
+from src.parser.html_attachment_parser import HTMLAttachmentParser
+from src.parser.file_selector import FileSelector
+from src.parser.pdf_parser import PDFParser
+from src.parser.document_cleaner import DocumentCleaner
 
-    format="%(asctime)s | %(levelname)s | %(message)s"
+from src.analyzer.policy_analyzer import PolicyAnalyzer
 
-)
+from src.writer.markdown_writer import MarkdownWriter
 
-
-logger = logging.getLogger(__name__)
+from src.updater.industry_updater import IndustryUpdater
+from src.updater.country_updater import CountryUpdater
+from src.updater.organization_updater import OrganizationUpdater
 
 
 def main():
 
-    logger.info(
-
-        "Policy Intelligence Started"
-
-    )
-
     config = RSSConfig()
-
-    sources = config.load()
 
     database = RSSDatabase()
 
-    filter_engine = ReportFilter()
-
     downloader = Downloader()
 
-    total = 0
+    html_parser = HTMLAttachmentParser()
+
+    selector = FileSelector()
+
+    pdf_parser = PDFParser()
+
+    cleaner = DocumentCleaner()
+
+    analyzer = PolicyAnalyzer()
+
+    writer = MarkdownWriter()
+
+    industry_updater = IndustryUpdater()
+
+    country_updater = CountryUpdater()
+
+    organization_updater = OrganizationUpdater()
+
+    sources = config.load()
 
     for source in sources:
 
@@ -63,19 +71,9 @@ def main():
 
         reports = collector.collect()
 
-        reports = filter_engine.filter(
-
-            reports
-
-        )
-
         for report in reports:
 
-            if database.exists(
-
-                report.report_url
-
-            ):
+            if database.exists(report.report_url):
 
                 continue
 
@@ -95,15 +93,31 @@ def main():
 
             try:
 
-                path, sha = downloader.download(
+                attachments = html_parser.parse(
 
-                    report.report_url,
+                    report.report_url
+
+                )
+
+                attachments = selector.select(
+
+                    attachments
+
+                )
+
+                if len(attachments) == 0:
+
+                    continue
+
+                file_path, sha = downloader.download(
+
+                    attachments[0],
 
                     report.organization
 
                 )
 
-                report.local_file = path
+                report.local_file = file_path
 
                 report.sha256 = sha
 
@@ -117,21 +131,61 @@ def main():
 
                 )
 
+                pdf = pdf_parser.parse(
+
+                    file_path
+
+                )
+
+                clean_text = cleaner.clean(
+
+                    pdf["text"]
+
+                )
+
+                result = analyzer.analyze(
+
+                    clean_text
+
+                )
+
+                writer.write(
+
+                    result,
+
+                    report
+
+                )
+
+                industry_updater.update(
+
+                    report,
+
+                    result
+
+                )
+
+                country_updater.update(
+
+                    report,
+
+                    result
+
+                )
+
+                organization_updater.update(
+
+                    report,
+
+                    result
+
+                )
+
             except Exception as e:
 
-                logger.error(e)
-
-            total += 1
+                print(e)
 
     database.close()
-
-    logger.info(
-
-        "Collected %d reports",
-
-        total
-
-    )
 
 
 if __name__ == "__main__":
