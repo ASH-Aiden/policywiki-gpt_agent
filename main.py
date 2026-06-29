@@ -111,6 +111,8 @@ def process_report(
 
     )
 
+logger.info(f"Downloaded file: {file_path}")
+    
     report.local_file = file_path
 
     report.sha256 = sha
@@ -136,6 +138,10 @@ def process_report(
         pdf["text"]
 
     )
+
+logger.info("===== PDF TEXT START =====")
+logger.info(clean_text[:500])
+logger.info("====== PDF TEXT END ======")
 
     report = extractor.extract(
 
