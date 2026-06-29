@@ -88,6 +88,9 @@ def process_report(
 
     )
 
+    logger.info(attachments)
+
+    
     if len(attachments) == 0:
 
         logger.info(
