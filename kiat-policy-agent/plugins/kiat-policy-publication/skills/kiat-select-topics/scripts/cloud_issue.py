@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import date, datetime, timedelta, timezone
+from email.utils import parseaddr
 import hashlib
 import json
 from pathlib import Path
@@ -19,7 +20,8 @@ from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 KST = timezone(timedelta(hours=9), "Asia/Seoul")
 TRACKING_KEYS = {"fbclid", "gclid", "dclid", "msclkid", "mc_cid", "mc_eid", "_ga", "igshid"}
-DAY_STATUSES = {"public_none", "accessible", "partial", "inaccessible"}
+DAY_STATUSES = {"public_none", "sent_none", "accessible", "partial", "inaccessible"}
+PRIOR_USES = {"candidate_list", "detailed_summary", "formal"}
 METHODS = {"browser", "web", "connector", "user_file", "local_verified_copy"}
 CHANGE_DIMENSIONS = {"legal_effect", "scope", "funding", "implementation_schedule", "technical_method", "new_data", "new_results"}
 
@@ -44,7 +46,15 @@ def issue_date_at(timestamp: str) -> str:
     return aware_timestamp(timestamp).astimezone(KST).date().isoformat()
 
 
-def date_plan(issue_date: str, collection_dates: list[str] | None = None) -> dict:
+def gmail_search(dates: list[str]) -> dict:
+    start = int(datetime.combine(iso_day(dates[0]), datetime.min.time(), KST).timestamp())
+    end = int(datetime.combine(iso_day(dates[-1]) + timedelta(days=1), datetime.min.time(), KST).timestamp())
+    return {"start_inclusive_epoch": start, "end_exclusive_epoch": end,
+            "query": f"in:sent after:{start - 1} before:{end}"}
+
+
+def date_plan(issue_date: str, collection_dates: list[str] | None = None,
+              duplicate_date_range: dict | None = None) -> dict:
     """D stays fixed on resume; duplicate scope uses calendar days, including D."""
     day = iso_day(issue_date)
     if day.weekday() == 0:
@@ -62,11 +72,18 @@ def date_plan(issue_date: str, collection_dates: list[str] | None = None) -> dic
         raise ValueError("collection_dates contains duplicates")
     if any(value >= issue_date for value in requested):
         raise ValueError("collection_dates must precede issue_date")
+    start, end = day - timedelta(days=3), day
+    if duplicate_date_range is not None:
+        start = iso_day(duplicate_date_range["start"])
+        end = iso_day(duplicate_date_range["end"])
+        if not start <= end <= day:
+            raise ValueError("Duplicate review dates must be ordered and end on or before the issue date")
+    duplicate_dates = [(start + timedelta(days=n)).isoformat() for n in range((end - start).days + 1)]
     return {
         "timezone": "Asia/Seoul", "issue_date": issue_date,
         "regular_collection_dates": regular, "collection_dates": sorted(requested),
         "manual_override": sorted(requested) != regular,
-        "duplicate_dates": [(day - timedelta(days=n)).isoformat() for n in (3, 2, 1, 0)],
+        "duplicate_dates": duplicate_dates, "gmail_search": gmail_search(duplicate_dates),
         "supplement_rule": "User instructions govern: preceding three calendar days; Monday Friday-Sunday. This helper does not expand the window.",
     }
 
@@ -184,10 +201,29 @@ def compare_identity(left: dict, right: dict) -> tuple[list[str], list[str]]:
     return exact, unclear
 
 
-def assess_snapshot(snapshot: dict, dates: list[str], previous_digest: str | None = None) -> tuple[dict, list[dict]]:
+def historical_counterpart(attachment: dict, readable: dict[str, list[str]]) -> tuple[str, str] | None:
+    """Look up the corresponding full MD/PDF, using the recorded name or a matching report filename."""
+    stem = Path(attachment.get("filename", "")).stem.casefold()
+    for fmt, names in readable.items():
+        declared = attachment.get("equivalent_" + fmt)
+        if declared:
+            matches = [name for name in names if name == declared]
+        else:
+            matches = [name for name in names if Path(name).stem.casefold() == stem]
+        if len(matches) == 1:
+            return fmt, matches[0]
+    return None
+
+
+def assess_snapshot(snapshot: dict, dates: list[str], previous_digest: str | None = None,
+                    expected_mailbox: str | None = None) -> tuple[dict, list[dict]]:
     gaps, exclusions, scoped = [], [], []
+    source = snapshot.get("source", "policywiki")
+    if source not in {"gmail_sent", "policywiki"}:
+        raise ValueError("snapshot.source must be gmail_sent or policywiki")
+    mailbox = source == "gmail_sent"
     canonical_url(snapshot["index_url"])
-    observed_at = aware_timestamp(snapshot["observed_at"]).isoformat()
+    observed_at = aware_timestamp(snapshot["observed_at"])
     aware_timestamp(snapshot["recorded_at"])
     updated_at = snapshot.get("content_updated_at")
     if updated_at is not None:
@@ -195,6 +231,16 @@ def assess_snapshot(snapshot: dict, dates: list[str], previous_digest: str | Non
     if snapshot.get("index_status") != "complete":
         gaps.append("index_not_complete")
     gaps += ["index_" + error for error in evidence_errors(snapshot.get("index_evidence"))]
+    if mailbox:
+        profile = str(snapshot.get("mailbox_profile_email") or "").strip().casefold()
+        profile_confirmed = bool(re.fullmatch(r"[^@\s<>]+@[^@\s<>]+", profile)) and (
+            expected_mailbox is None or profile == expected_mailbox.strip().casefold())
+        if not profile_confirmed:
+            gaps.append("gmail_profile_not_confirmed")
+        if snapshot.get("all_pages_read") is not True:
+            gaps.append("gmail_result_pages_incomplete")
+        if " ".join(str(snapshot.get("search_query", "")).split()) != gmail_search(dates)["query"]:
+            gaps.append("gmail_query_must_cover_full_kst_window_without_recipient_or_title_filter")
     ids = set()
     for issue in snapshot.get("issues", []):
         ident = issue.get("id")
@@ -202,8 +248,33 @@ def assess_snapshot(snapshot: dict, dates: list[str], previous_digest: str | Non
             gaps.append("missing_or_duplicate_issue_id")
             continue
         ids.add(ident)
-        if issue.get("issue_date") not in dates:
+        issue = dict(issue)
+        if mailbox:
+            try:
+                sent_at = aware_timestamp(issue.get("sent_at"))
+                issue["scope_date"] = sent_at.astimezone(KST).date().isoformat()
+            except (ValueError, TypeError):
+                gaps.append(f"{ident}:sent_at_missing_or_invalid")
+                continue
+            if sent_at > observed_at:
+                exclusions.append({"issue_id": ident, "reason": "after_observation"})
+                continue
+            if not profile_confirmed:
+                exclusions.append({"issue_id": ident, "reason": "gmail_profile_not_confirmed"})
+                continue
+            if not issue.get("message_id") or parseaddr(str(issue.get("from_address", "")))[1].casefold() != profile:
+                gaps.append(f"{ident}:message_id_or_sender_unconfirmed")
+                exclusions.append({"issue_id": ident, "reason": "message_id_or_sender_unconfirmed"})
+                continue
+            if issue.get("publication_status") != "sent":
+                gaps.append(f"{ident}:sent_status_unconfirmed")
+                continue
+        else:
+            issue["scope_date"] = issue.get("issue_date")
+        if issue["scope_date"] not in dates:
             exclusions.append({"issue_id": ident, "reason": "outside_calendar_window"})
+        elif mailbox:
+            scoped.append(issue)
         elif issue.get("series") == "domestic":
             exclusions.append({"issue_id": ident, "reason": "domestic_series"})
         elif issue.get("author_system") == "GPT":
@@ -218,15 +289,17 @@ def assess_snapshot(snapshot: dict, dates: list[str], previous_digest: str | Non
     day_log = []
     for day in dates:
         matches = [c for c in checks if c.get("date") == day]
-        actual = {i["id"] for i in scoped if i.get("issue_date") == day}
+        actual = {i["id"] for i in scoped if i.get("scope_date") == day}
         if len(matches) != 1:
             gaps.append(f"{day}:day_check_missing_or_duplicated")
-            day_log.append({"date": day, "status": "inaccessible", "claude_issue_count": len(actual)})
+            day_log.append({"date": day, "status": "inaccessible", "issue_count": len(actual)})
             continue
         check = matches[0]
         status = check.get("status")
         if status not in DAY_STATUSES:
             gaps.append(f"{day}:status_invalid")
+        if mailbox and status == "public_none":
+            gaps.append(f"{day}:use_sent_none_for_gmail")
         if status in {"partial", "inaccessible"}:
             gaps.append(f"{day}:{status}")
         if evidence_errors(check.get("evidence")):
@@ -234,12 +307,14 @@ def assess_snapshot(snapshot: dict, dates: list[str], previous_digest: str | Non
         declared = check.get("issue_ids", [])
         if set(declared) != actual or len(declared) != len(set(declared)):
             gaps.append(f"{day}:listed_issue_ids_do_not_match_scoped_issues")
-        if status == "public_none" and actual:
-            gaps.append(f"{day}:public_none_contradicts_public_issue")
+        if status in {"public_none", "sent_none"} and actual:
+            gaps.append(f"{day}:none_status_contradicts_observed_issue")
         if status == "accessible" and not actual:
             gaps.append(f"{day}:accessible_without_issue")
-        day_log.append({"date": day, "status": status, "claude_issue_count": len(actual)})
+        day_log.append({"date": day, "status": status, "issue_count": len(actual),
+                        "claude_issue_count": sum(i.get("author_system") == "Claude" and i["scope_date"] == day for i in scoped)})
     items, item_ids = [], set()
+    excluded_attachments = []
     for issue in scoped:
         ident = issue["id"]
         if issue.get("detail_status") != "complete" or issue.get("item_list_complete") is not True:
@@ -247,8 +322,36 @@ def assess_snapshot(snapshot: dict, dates: list[str], previous_digest: str | Non
         for key in ("author_evidence", "publication_evidence"):
             if evidence_errors(issue.get(key)):
                 gaps.append(f"{ident}:{key}_invalid")
+        if mailbox:
+            attachments = issue.get("attachments")
+            if issue.get("attachment_inventory_complete") is not True or not isinstance(attachments, list):
+                gaps.append(f"{ident}:attachment_inventory_incomplete")
+            readable = {"md": [], "pdf": []}
+            for record in attachments or []:
+                fmt = record.get("format")
+                if (fmt in readable and record.get("filename") and record.get("read_status") == "complete"
+                        and not evidence_errors(record.get("evidence"))):
+                    readable[fmt].append(record["filename"])
+            for attachment in attachments or []:
+                name = attachment.get("filename", "")
+                kind = attachment.get("format")
+                if kind == "hwpx":
+                    counterpart = historical_counterpart(attachment, readable)
+                    entry = {"issue_id": ident, "filename": name}
+                    if counterpart:
+                        fmt, used_name = counterpart
+                        entry.update(reason=f"중복 대조 제외(동일 내용의 {fmt.upper()} 사용)", equivalent_file=used_name)
+                    else:
+                        entry["reason"] = "중복 대조 제외(대응 MD/PDF 내용 공백 별도 기록)"
+                        gaps.append(f"{ident}:{name}:historical_report_content_not_read_from_md_or_pdf")
+                    excluded_attachments.append(entry)
+                elif kind in {"md", "pdf"}:
+                    if attachment.get("read_status") != "complete" or evidence_errors(attachment.get("evidence")):
+                        gaps.append(f"{ident}:{name}:attachment_full_text_not_verified")
+                elif not attachment.get("exclusion_reason"):
+                    gaps.append(f"{ident}:{name}:attachment_format_or_exclusion_unconfirmed")
         issue_items = issue.get("items", [])
-        if sum(item.get("kind") == "brief" for item in issue_items) != 1 or sorted(item.get("ordinal", 0) for item in issue_items if item.get("kind") == "watch") != [1, 2]:
+        if not mailbox and (sum(item.get("kind") == "brief" for item in issue_items) != 1 or sorted(item.get("ordinal", 0) for item in issue_items if item.get("kind") == "watch") != [1, 2]):
             gaps.append(f"{ident}:expected_one_brief_two_watches_not_accounted_for")
         for item in issue_items:
             item = dict(item)
@@ -263,23 +366,31 @@ def assess_snapshot(snapshot: dict, dates: list[str], previous_digest: str | Non
                 source_problems.append("source_missing")
             body_problems = evidence_errors(item.get("body_evidence"))
             complete = item.get("body_status") == "complete" and not body_problems and not source_problems
+            prior_use = item.get("prior_use") if mailbox else item.get("prior_use", "formal")
+            if prior_use not in PRIOR_USES:
+                complete = False
+                gaps.append(f"{item_id}:prior_use_unconfirmed")
             if not complete:
                 gaps.append(f"{item_id}:body_or_source_evidence_incomplete")
-            item.update({"issue_id": ident, "issue_date": issue["issue_date"], "reviewable": complete,
+            item.update({"issue_id": ident, "issue_date": issue["issue_date"], "prior_use": prior_use,
+                         "scope_date": issue["scope_date"], "reviewable": complete,
                          "source_problems": source_problems})
             items.append(item)
     digest = hashlib.sha256(json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     coverage = {
-        "complete": not gaps, "scope": "Claude public issues only; D-3 through D inclusive",
-        "observed_at": observed_at, "content_updated_at": updated_at,
+        "complete": not gaps, "source": source, "primary_mail_review_complete": mailbox and not gaps,
+        "scope": (f"Related sent mail: all authors, daily/weekly/resends; KST sent dates {dates[0]} through {dates[-1]}" if mailbox
+                  else f"Legacy auxiliary PolicyWiki: Claude public issues; {dates[0]} through {dates[-1]}"),
+        "observed_at": observed_at.isoformat(), "content_updated_at": updated_at,
         "content_updated_at_status": "not_exposed" if updated_at is None else "reported_by_publisher",
         "snapshot_digest": digest, "snapshot_changed_since_previous": None if not previous_digest else digest != previous_digest,
-        "day_log": day_log, "claude_issue_count": len(scoped), "item_count": len(items),
+        "day_log": day_log, "issue_count": len(scoped),
+        "claude_issue_count": sum(i.get("author_system") == "Claude" for i in scoped), "item_count": len(items),
         "brief_count": sum(item.get("kind") == "brief" for item in items),
         "watch_count": sum(item.get("kind") == "watch" for item in items),
         "fully_reviewable_item_count": sum(item["reviewable"] for item in items),
         "issues": [{"id": i["id"], "issue_date": i["issue_date"], "item_ids": [x.get("id") for x in i.get("items", [])]} for i in scoped],
-        "excluded_issues": exclusions, "gaps": gaps,
+        "excluded_issues": exclusions, "excluded_attachments": excluded_attachments, "gaps": gaps,
     }
     return coverage, items
 
@@ -311,7 +422,8 @@ def relationship_errors(relation: dict) -> list[str]:
 def assess_candidate(candidate: dict, items: list[dict], coverage: dict) -> dict:
     result = {"candidate_id": candidate.get("id"), "title": candidate.get("title"),
               "status": None, "matches": [], "holds": [], "review_needed": [],
-              "reviewed_relationships": [], "unread_prior_items": [],
+              "reviewed_relationships": [], "unread_prior_items": [], "prior_mentions": [],
+              "newness": "not_determined", "disclosure_required": False,
               "coverage_complete": coverage["complete"], "requires_coverage_disclosure": not coverage["complete"]}
     sources = candidate.get("sources", [])
     source_problems = [f"source_{p}:{error}" for p, source in enumerate(sources) for error in source_errors(source, candidate=True)]
@@ -338,7 +450,7 @@ def assess_candidate(candidate: dict, items: list[dict], coverage: dict) -> dict
                 exact += match
                 unclear += ambiguous
         if exact:
-            result["matches"].append({"prior_item_id": item_id, "basis": sorted(set(exact))})
+            record_overlap(result, item, sorted(set(exact)))
             continue
         reviews = [rel for rel in relations if rel.get("prior_item_id") == item_id]
         if len(reviews) > 1:
@@ -350,7 +462,7 @@ def assess_candidate(candidate: dict, items: list[dict], coverage: dict) -> dict
             if errors:
                 result["holds"].append({"prior_item_id": item_id, "reason": "comparison_evidence_invalid", "details": errors})
             elif review["relation"] == "same_announcement":
-                result["matches"].append({"prior_item_id": item_id, "basis": ["reviewed_same_announcement"], "evidence": review["evidence"]})
+                record_overlap(result, item, ["reviewed_same_announcement"], review["evidence"])
             elif review["relation"] == "unclear":
                 result["holds"].append({"prior_item_id": item_id, "reason": review["reason"]})
             elif unclear and review["relation"] != "distinct_followup":
@@ -363,7 +475,19 @@ def assess_candidate(candidate: dict, items: list[dict], coverage: dict) -> dict
             result["review_needed"].append(item_id)
         else:
             result["unread_prior_items"].append(item_id)
+    summaries = {x["prior_item_id"] for x in result["prior_mentions"] if x["prior_use"] == "detailed_summary"}
+    if result["prior_mentions"]:
+        result["disclosure_required"] = True
+        result["newness"] = "deepening_of_prior_summary" if summaries else "previously_listed"
+    if summaries:
+        disclosure = candidate.get("reuse_disclosure", {})
+        errors = relationship_errors({**disclosure, "relation": "same_announcement", "reason": disclosure.get("added_value")})
+        if disclosure.get("classification") != "deepening" or not summaries <= set(disclosure.get("prior_item_ids", [])) or errors:
+            result["review_needed"].extend(sorted(summaries))
+        else:
+            result["reuse_disclosure"] = disclosure
     if result["matches"]:
+        result["newness"] = "formally_published_same_original"
         result["status"] = "exclude_duplicate"
     elif result["holds"]:
         result["status"] = "hold"
@@ -377,27 +501,41 @@ def assess_candidate(candidate: dict, items: list[dict], coverage: dict) -> dict
     return result
 
 
-def evaluate(payload: dict) -> dict:
+def record_overlap(result: dict, item: dict, basis: list[str], evidence: list[dict] | None = None) -> None:
+    record = {"prior_item_id": item["id"], "prior_use": item.get("prior_use"), "basis": basis}
+    if evidence is not None:
+        record["evidence"] = evidence
+    if item.get("prior_use") == "formal":
+        result["matches"].append(record)
+    elif item.get("prior_use") in {"candidate_list", "detailed_summary"}:
+        result["prior_mentions"].append(record)
+    else:
+        result["holds"].append({"prior_item_id": item["id"], "reason": "prior_use_unconfirmed"})
+
+
+def evaluate(payload: dict, *, expected_mailbox: str | None = None) -> dict:
     if payload.get("schema_version") != "1.0":
         raise ValueError("schema_version must be 1.0")
-    plan = date_plan(payload["issue_date"], payload.get("collection_dates"))
-    coverage, items = assess_snapshot(payload["snapshot"], plan["duplicate_dates"], payload.get("previous_snapshot_digest"))
+    plan = date_plan(payload["issue_date"], payload.get("collection_dates"), payload.get("duplicate_date_range"))
+    coverage, items = assess_snapshot(payload["snapshot"], plan["duplicate_dates"], payload.get("previous_snapshot_digest"), expected_mailbox)
     candidates = [assess_candidate(candidate, items, coverage) for candidate in payload.get("candidates", [])]
     return {"schema_version": "1.0", "plan": plan, "coverage": coverage,
             "collection_may_continue": True, "no_duplicates_claim_allowed": False,
+            "current_primary_review_satisfied": coverage["primary_mail_review_complete"],
             "candidates": candidates,
             "candidate_counts": {status: sum(c["status"] == status for c in candidates) for status in
                 ("exclude_duplicate", "hold", "review_required", "unassessed_missing_coverage", "eligible_in_checked_scope")},
-            "note": "Only claim no identified duplicate within the explicitly checked scope. An unavailable page is not proof of no publication. Continue source collection; hold only candidates with unresolved candidate-specific evidence."}
+            "note": "Use verified Gmail sent-mail MD/PDF evidence for the current primary review. Legacy PolicyWiki input is auxiliary only. Historical same-content HWPX is excluded; new HWPX QA and five-file delivery remain required. Report prior summaries as deepening, not new sources. Never claim unrestricted no duplication."}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="Evidence-led JSON input; see cloud_issue.schema.json")
     parser.add_argument("--output", type=Path, help="Write JSON result; otherwise stdout")
+    parser.add_argument("--expected-mailbox", help="Expected Gmail profile from the installer's gmail.history_mailbox_email setting")
     args = parser.parse_args()
     try:
-        result = evaluate(json.loads(args.input.read_text(encoding="utf-8")))
+        result = evaluate(json.loads(args.input.read_text(encoding="utf-8")), expected_mailbox=args.expected_mailbox)
     except (KeyError, TypeError, ValueError) as exc:
         print(json.dumps({"error": str(exc), "collection_may_continue": True,
                           "meaning": "Repair the evidence input. This is not a finding of no duplication."}, ensure_ascii=False), file=sys.stderr)

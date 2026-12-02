@@ -2,7 +2,7 @@
 
 이 안내는 `kiat-policy-publication` 통합 플러그인을 새 ChatGPT 환경에 설치하는 절차입니다. 기존 에이전트의 계정 연결·개인 메모리·예약을 자동 이전하는 절차가 아닙니다. 기본 실행 모드는 파일 검토용 `review`입니다.
 
-배포 버전은 **1.0.4**입니다. GitHub 앱의 **ASH-Aiden 계정 연결**과 비공개 저장소 **ASH-Aiden/policy-intelligence**에 대한 쓰기 권한을 확인했으며, 현재 **원격 커밋 확인 대기** 상태입니다. 아래 가져오기 절차는 원격 업로드 확인 후 수행할 안내이고, 이미 ChatGPT 설치를 완료했다는 기록이 아닙니다. 실제 준비 단계 검사와 미검증 항목은 [검증 기록](verification.md)에 구분합니다.
+GitHub 배포 버전은 **1.0.5**이며 대상은 비공개 저장소 `ASH-Aiden/policywiki-gpt_agent`입니다. 보낸편지함 MD·PDF 대조를 포함한 운영 기준과 검증 범위는 [검증 기록](verification.md)에서 확인할 수 있습니다.
 
 ## 1. 설치 전 준비
 
@@ -15,7 +15,7 @@ ChatGPT 워크스페이스 관리자와 저장소를 읽을 수 있는 GitHub �
 ## 2. GitHub 저장소 가져오기
 
 1. ChatGPT에서 **Admin → Plugins → Add → Import marketplace**를 엽니다.
-2. **Source**에 `https://github.com/ASH-Aiden/policy-intelligence`를 입력합니다. 브랜치·폴더 화면 주소를 넣지 않습니다.
+2. **Source**에 `https://github.com/ASH-Aiden/policywiki-gpt_agent`를 입력합니다. 브랜치·폴더 화면 주소를 넣지 않습니다.
 3. **Path**는 비워 둡니다. 저장소 루트의 [`.agents/plugins/marketplace.json`](../../.agents/plugins/marketplace.json)을 사용하며, 이 파일의 `source.path`는 `./kiat-policy-agent/plugins/kiat-policy-publication`입니다. 배포 폴더 안의 `kiat-policy-agent/.agents/plugins/marketplace.json`은 독립 배포본 원형이므로 현재 가져오기 경로로 선택하지 않습니다.
 4. **Branch, tag, or commit**에서 설치할 버전을 선택합니다. 재현 시험에는 고정 태그나 커밋을 기록하는 방식을 권합니다.
 5. **Import marketplace**를 선택하고 필요한 GitHub 접근 인증을 완료합니다.
@@ -25,7 +25,7 @@ ChatGPT 워크스페이스 관리자와 저장소를 읽을 수 있는 GitHub �
 
 ## 3. 플러그인과 Gmail 설정
 
-플러그인의 설치 대상과 필요한 앱을 워크스페이스에서 설정합니다. GitHub 가져오기는 Gmail 접근권한이나 계정 인증을 부여하지 않습니다. 사용자는 자신의 Gmail을 연결하고, 에이전트의 인증 유형을 **End-user account**로 설정합니다. 지정 메일링의 발신기관·조회 범위도 설치자의 업무에 맞게 정합니다.
+플러그인의 설치 대상과 필요한 앱을 워크스페이스에서 설정합니다. GitHub 가져오기는 Gmail 접근권한이나 계정 인증을 부여하지 않습니다. 사용자는 자신의 Gmail을 연결하고, 에이전트의 인증 유형을 **End-user account**로 설정합니다. 신규 수집에 사용할 메일링의 발신기관·조회 범위를 정합니다. 과거 자료 중복 대조에는 실제로 연결한 프로필의 보낸편지함을 사용합니다. 확인할 계정을 고정할 때는 [설정 예시](../config/settings.example.json)의 `gmail.history_mailbox_email`에 그 주소를 지정하고 선정 보조기에 `--expected-mailbox`로 전달합니다. 기입하지 않으면 연결한 계정의 실제 프로필을 기준으로 합니다. 검토모드에서도 수신자·발송 권한 설정 없이 이력 대조가 가능합니다.
 
 웹 환경에서 사용 가능한 플러그인으로 인식되는지 확인합니다. `Desktop only` 표시가 나타나면 클라우드 설치 성공으로 판정하지 말고 원인을 기록합니다.
 
@@ -61,7 +61,7 @@ ChatGPT 워크스페이스 관리자와 저장소를 읽을 수 있는 GitHub �
 단순 응답 확인 후에는 실행일과 수집 기간을 명시한 검토 회차를 한 번 수행합니다.
 
 ```text
-검토모드(review)로 1회 실행해 주세요. 실행일 D와 한국시간 수집 범위를 먼저 확정하고, 공식 웹 및 내가 연결한 지정 Gmail 메일링에서 실제 자료를 수집하세요. PolicyWiki /brief/의 D-3~D-1 Claude 발행분과 이미 공개된 D일호의 정책브리프·동향워치 전체를 대조하고 중복 후보는 교체하세요. 정책브리프 1건과 동향워치 2건을 집필·원문 검증·조판하고, 정책브리프 MD·동향워치 MD·HWPX·PDF·선정목록 MD를 제공하세요. 이메일 발송·메일 초안 작성·홈페이지 게시·예약 생성 또는 변경은 하지 마세요.
+검토모드(review)로 1회 실행해 주세요. 실행일 D와 한국시간 수집 범위를 먼저 확정하고, 공식 웹 및 내가 연결한 지정 Gmail 메일링에서 실제 자료를 수집하세요. 한국시간 D-3 00:00부터 D일 조회 시점까지 보낸편지함을 수신자 제한 없이 전 페이지 읽으세요. Claude·GPT·주간·재발송 등 관련 메일의 MD·PDF 전문에서 후보 목록·상세 요약·정식 발행을 구분하세요. 과거 동일 내용 HWPX는 대응 MD 또는 PDF로 대조하고 홈페이지는 보조로 확인하세요. 파일 제공 직전에 재조회하고 정식 중복이면 교체·재검수하세요. 정책브리프 1건과 동향워치 2건을 집필·원문 검증·조판하고, 정책브리프 MD·동향워치 MD·HWPX·PDF·선정목록 MD를 제공하세요. 이메일 발송·메일 초안 작성·홈페이지 게시·예약 생성 또는 변경은 하지 마세요.
 ```
 
 실제 사용 시에는 `D`와 수집 시작·종료일을 날짜로 지정합니다. [검증 기록](verification.md)의 기준에 따라 실제 산출물과 원문 위치를 확인합니다. `Completed` 표시만으로 보고서 완료를 판정하지 않습니다.

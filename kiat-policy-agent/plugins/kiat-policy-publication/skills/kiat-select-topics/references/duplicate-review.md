@@ -1,66 +1,54 @@
-# KIAT cloud issue and duplication support
+# KIAT Gmail 첨부 기반 중복 대조
 
-## Purpose and limits
+## 1. 조회 범위와 계정
 
-This stdlib-only helper runs in the existing cloud execution workspace. It does not require the user's PC, a local Codex installation, a new account, a proxy, DNS changes, or a website deployment. It performs no network or mail operations. The collector obtains actual evidence through the supported web tool, the authenticated Gmail connector, or an authorized cloud browser; the helper consumes the resulting evidence records.
+실행일 D는 재개 중에도 고정한다. 중복 대조 기본 범위는 Asia/Seoul 기준 D-3 00:00 이상~D+1 00:00 미만이다. D일은 조회 시점까지 발송된 자료를 대상으로 한다. 사용자가 별도 대조 기간을 명시한 경우에만 시작일·종료일을 기록해 적용한다. 월요일의 신규 수집 범위(금~일), 적격 자료 보완 3일, 원문 판독·분량 요건은 변경하지 않는다.
 
-`cloud_issue.py` is evidence bookkeeping, not a fact verifier or an automatic topic selector. It validates evidence fields and identifiers, reports missing coverage, and applies explicitly documented comparisons. It cannot determine whether a quoted statement is true or whether the operator actually read the claimed pages. Never manufacture evidence records to satisfy this contract.
+1. 연결 Gmail에서 실제 프로필 주소를 읽는다. 설치자가 `gmail.history_mailbox_email`을 지정했으면 그 주소와 일치하는지 대조한다. 미지정 시 설치자가 연결한 계정의 실제 프로필을 사용한다.
+2. KST 경계를 UTC epoch로 계산하고 `in:sent after:{시작epoch-1} before:{종료epoch}`로 조회한다. `to:` 조건이나 고정 제목을 넣지 않는다. 발신자 계정과 보낸편지함의 수신자는 별개다.
+3. 모든 결과 페이지를 받고 실제 원본 From·internalDate·Date/Received를 대조한다. 제목의 수집일, 첨부의 발행일, 실제 발송일을 분리한다. 오래된 회차의 재발송도 검색 기간에 들어오면 읽는다.
+4. 관련 Claude·GPT·일간·주간·재발송 메일을 모두 포함한다. 동일 파일 재전송은 해시·원문 식별자로 내용 집계만 합치고 각 메시지 ID와 발송 증적은 남긴다. 관련 없는 메일을 제외했다면 사유를 기록한다.
 
-The original user instructions remain controlling: a three-day supplementary search, Monday collection over Friday–Sunday, original-source reading requirements, source length thresholds, and manuscript lengths. This helper neither relaxes nor changes those rules. In particular it does not adopt the old packaged skill's seven-day supplementary window.
+전 페이지 조회 후 0건, 계정/연결 실패, 본문 미열람, 첨부 일부 판독 실패는 다른 상태다. 0건만으로 기존 발행 이력이 없다고 추정하지 않는다.
 
-## Files and execution
+## 2. 실제 첨부 판독
 
-- `cloud_issue.py`: date planning, snapshot completeness, source identifiers, and evidence-led candidate comparisons.
-- `cloud_issue.schema.json`: machine-readable JSON Schema 2020-12 input contract. The helper itself uses stdlib checks; it does not require a JSON Schema dependency.
-- `test_cloud_issue.py` and `fixtures/synthetic_complete.json`: synthetic test data, visibly marked and never eligible for actual publication.
-- Actual observations belong in the run-specific evidence register, not in the reusable skill.
+부모 메시지를 먼저 읽고 첨부 목록을 확보한다. 지원되는 MD·PDF는 원본 바이트 또는 완전한 추출 결과로 **전체 본문**을 읽는다. 선택표·종합평뿐 아니라 후보별 상세 요약, 정식 브리프·워치, 참고문헌을 포함한다. `content_truncated`인 미리보기는 전문이 아니다. 반환된 원본/전체 추출 경로를 이용하고 파일명·크기·가능하면 SHA-256을 기록한다. MD는 절·행·문단 첫 구절, PDF는 파일 쪽과 인쇄 쪽을 구별한다.
 
-```sh
-python3 -m unittest discover -s scripts -p test_cloud_issue.py -v
-```
+과거 같은 내용의 HWPX는 `중복 대조 제외(동일 내용의 MD 사용)`로 처리한다. 이 파일을 받기 위한 재업로드·추가 다운로드를 요구하거나, 미확인·발송 차단 사유로 세지 않는다. 사용한 MD와 제외 이유를 첨부 목록에 적는다. MD가 없고 같은 내용의 PDF가 있으면 PDF 전문을 사용하고 대체 파일을 명시한다. MD·PDF 양쪽 내용에 접근하지 못했다면 그 실제 내용 공백만 기록한다. 과거 첨부의 전문 대조에는 신규 정책 원문 선정용 최소 쪽수·문자수 문턱을 적용하지 않는다. 이는 과거 이력 대조에만 해당한다. **새 회차의 HWPX 제작·검수·PDF 직접 변환·최종 5개 파일 제공 및 승인된 발송 요건은 유지한다.**
 
-Do not overwrite the evidence from a failed access attempt. Append a new observation or retain the earlier record with its route and timestamp. The browser observation supersedes the earlier incomplete web-only assessment for this collection window.
+이 운영 범위의 HWPX 제외는 사용자가 과거 HWPX와 MD의 내용이 동일하다고 확인한 전제를 적용한다. 첨부 기록에 실제 사용한 대응 MD 또는 PDF 이름을 남긴다. 파일명이 다른 대응본은 `equivalent_md` 또는 `equivalent_pdf`에 실제 파일명을 기록한다. 한 통에 함께 온 다른 보고서의 첨부는 대체 근거로 쓰지 않는다. 보조기가 아무 MD나 발견해 HWPX 내용의 동일성을 검증한 것처럼 설명하지 않는다.
 
-## Dates, scope, and completeness
+## 3. 중복·기사용 판정
 
-Keep execution date `D` fixed when resuming. Convert an execution timestamp to Asia/Seoul with `issue_date_at`. Regular Monday collection is the preceding Friday, Saturday, and Sunday; Tuesday–Friday collection is the preceding day. An explicit manual collection range is recorded separately.
+제목·키워드 일치만으로 결론 내리지 않는다. 실제로 확인한 원문 URL·DOI·문서번호·기관·발행일·판본 및 핵심 조치/분석 내용을 비교한다. 추적 매개변수만 제거하고 문서 식별 query 값과 버전은 보존한다. 같은 발표의 보도자료와 원문, URL이 다른 같은 문서도 함께 검토한다. 식별자가 다르다는 이유만으로 별개 사안이라고 단정하지 않는다.
 
-The duplicate window is the four calendar dates `D-3`, `D-2`, `D-1`, and the already-public portion of `D`. It never reaches farther back to fill three issues. A Sunday without a Claude issue is still that calendar day, not a reason to substitute Thursday.
+각 선행 항목의 `prior_use`를 다음과 같이 기록한다. 단순 후보표와 실제 채택표를 구별한다. 과거 선정목록에서 실제 채택이 확인된 주된 원문에는 정식 기발행 원문의 재사용 제외 기준을 적용한다.
 
-Read the full Claude index and every in-scope issue's brief and both watches, including the source references. Confirm the author in issue details when the index is ambiguous. GPT-authored issues and the weekly domestic series are excluded. Keep all three items independently addressable; an original can duplicate across a brief/watch boundary.
+| 사용 수준 | 입력값 | 처리 |
+| --- | --- | --- |
+| 후보 목록·짧은 소개 | `candidate_list` | 이미 목록에 실렸음을 기록하되 정식 발행으로 오인하지 않는다. |
+| 후보별 상세 요약·정밀 분석 | `detailed_summary` | 재사용을 신규 자료로 표시하지 않는다. 심화 작성 시 이전 내용과 추가 분석의 근거·효용을 명시한다. |
+| 정식 정책브리프·동향워치 | `formal` | 같은 원문/발표의 재사용을 제외한다. 브리프와 워치 사이 형식 변경도 중복이다. |
 
-Per-day status meanings:
+동일 DOI·확인된 문서번호/판본·문서 고유 URL 또는 양쪽 내용의 동일 발표 근거가 있으면 해당 사용 수준을 적용한다. 버전이 달라 법적 효력·대상·자금·시행일·기술·데이터·결과가 바뀐 후속 조치라면 새 사실과 양쪽 원문 위치를 명시한다. 단순 표현·분량 변경은 새 발표가 아니다.
 
-| Status | Meaning |
-| --- | --- |
-| `public_none` | A complete accessible index was observed and no public Claude row for that date appeared. This is an observation at a recorded time. |
-| `accessible` | The date has identified public Claude issue records. Detail/body completeness is checked separately. |
-| `partial` | Some list/detail/body/reference coverage is missing. |
-| `inaccessible` | The authorized route failed to provide the needed evidence. It is not evidence of no publication. |
+과거 상세 요약을 확장할 후보는 `기배포 수집자료의 심화 작성`으로 표시한다. 선행 메일/첨부/절과 새 원문의 분석 근거, 추가하는 내용 및 독자 효용을 기록한다. 구체적 중복 의심이나 판본 구분이 해결되지 않은 후보만 보류한다. 확인 공백만으로 전체 수집을 중단하지 않는다.
 
-The output logs all four dates, the actual issue/item counts, the one-brief/two-watch coverage of each issue, missing evidence, excluded issues, observation time, and a snapshot SHA-256 digest. `content_updated_at` stays null when the publisher does not expose an update time. `snapshot_changed_since_previous` compares serialized snapshot records, including observation timestamps; it is not a claim that the website's article content changed.
+## 4. 홈페이지의 역할과 출고
 
-Missing website coverage never changes `collection_may_continue` to false. Continue collecting and reading sources; disclose the unconfirmed scope. The original user rule allows eligible candidates to proceed within the checked scope after the specified retry. Only an uncertain candidate or comparison is held; the helper does not stop the whole issue.
+PolicyWiki는 보조 확인 수단이다. Gmail 메일·MD/PDF 대조가 충족되면 홈페이지 접근 실패만으로 선정·집필·발송을 차단하지 않는다. `메일 기준 대조 완료`와 `홈페이지 미확인`을 따로 적는다. 메일도 부분 확인일 때는 실제 읽은 범위와 미확인 범위를 밝혀 `확인한 메일 범위에서 동일 원문 미발견`이라고 쓰며 무조건 `중복 없음`으로 바꾸지 않는다.
 
-## Source identity and actual comparisons
+발송 직전 같은 D-3~D 보낸편지함을 다시 조회해 새 관련 메일·변경 첨부를 반영한다. 이미 확인한 동일 해시 첨부를 불필요하게 재판독하지 않는다. 새 정식 중복이 확인되면 해당 주제를 교체·원문 대조·재조판한다. 실제 발송 승인, 새 산출물 5개, 출고 검수, 중복 전달 방지는 별도 필수 항목이다.
 
-Every primary source needs its official URL, the role `primary`, an identity scope, and an evidence record with URL, exact paragraph/page/section locator, observed statement, timestamp, method, and evidence basis. Prior-publication sources may be identified from the publication's reference list; a new candidate requires evidence from the actual primary source. This does not certify that the source meets the reading/length threshold: keep that in the source-reading note.
+## 5. 보조 스크립트와 기록 계약
 
-Canonicalization lowercases the URL scheme/host, removes fragments and known tracking parameters, and retains document-bearing query keys such as `indexId`. Path case, query values, repeated-key order, and version distinctions are preserved. It does not guess redirected URLs. DOI comparison is case-insensitive. A document ID must include its issuing namespace; the same number from two agencies is not the same document. IDs and DOIs must be actually observed, not reconstructed from a title.
+`scripts/cloud_issue.py`는 실제 관찰값을 계산하는 오프라인 보조기이며 Gmail·웹을 읽거나 발송하지 않는다. `references/cloud_issue.schema.json`은 입력 계약이고 `scripts/fixtures` 및 테스트는 모의 데이터다. `synthetic_complete.json`은 과거 웹 형식의 호환 시험용이고, `test_cloud_issue.py`의 `mail_fixture()`는 현재 보낸편지함 형식의 모의 입력이다. 모의 기록을 실제 회차에 사용하지 않는다.
 
-An identical DOI, confirmed document ID/version, or confirmed document-specific canonical URL excludes the candidate as reuse of the same original, regardless of brief/watch type. Version differences and conflicting identifiers at one URL require review. A shared homepage or listing URL is not proof that two documents are identical.
+새 실행은 `snapshot.source = "gmail_sent"`를 명시한다. 실제 Gmail 프로필은 `mailbox_profile_email`에 기록한다. 설치자가 대조 계정을 지정했으면 `cloud_issue.py <입력.json> --expected-mailbox <설정한 주소>`로 독립적인 설정값과 비교한다. 지정하지 않으면 연결 앱에서 읽은 실제 프로필과 각 발송 메일의 From을 비교한다. 수신자나 메일 본문에서 기대 계정을 가져오지 않는다. 별도 기간 요청이 있으면 입력 최상위 `duplicate_date_range`에 한국시간 시작일 `start`와 종료일 `end`를 YYYY-MM-DD로 지정한다. `date_plan`의 `gmail_search`에는 KST 경계 epoch와 수신자 없는 검색식이 들어 있다. snapshot에는 `mailbox_profile_email`, `search_query`, `all_pages_read`, 날짜별 `day_checks`, 실제 메일 `issues`를 넣는다. `index_status=complete`는 해당 검색·첨부 범위를 실제로 모두 확인한 경우에만 사용한다. 일별 무발송은 `sent_none`이며 실패 상태와 구별한다.
 
-Different source URLs do not establish distinct subjects. For each fully reviewed in-scope item, record one of:
+각 메일 기록은 실제 `message_id`, `from_address`, 시간대가 있는 `sent_at`, 수집/발행일인 `issue_date`, `publication_status=sent`, `attachment_inventory_complete`, 첨부 목록과 판독 증거를 포함한다. 첨부는 파일명·`format`·`read_status`·읽은 위치/제외 사유를 남긴다. `md`/`pdf` 전문이 미완료면 확인 공백으로 계산한다. 과거 `hwpx`는 중복 대조 제외로 계산하며 공백에 넣지 않는다. 선행 각 항목은 `prior_use`를 명시한다. 주간·후보 목록처럼 1브리프+2워치 구성이 아닌 자료에 임의로 정식 꼭지를 채우지 않는다.
 
-- `same_announcement`: both sides' source evidence supports the same announcement or policy restatement; exclude it.
-- `distinct_followup`: both sides' evidence identifies a changed legal effect, scope, funding, implementation date, technical method, new data, or new result; state the actual change and why it warrants separate treatment.
-- `unrelated`: an explicit, evidenced comparison finds different announcements/subjects.
-- `unclear`: explain the missing evidence and hold this candidate.
+후보는 양쪽 내용을 확인한 `same_announcement`, `distinct_followup`, `unrelated`, `unclear` 관계와 검토자·시각·근거 위치를 남긴다. 상세 요약 재사용을 계속하려면 `reuse_disclosure`에 `classification=deepening`, 모든 해당 `prior_item_ids`, `added_value`, 검토자·시각, 양쪽 `evidence`를 넣는다. 보조기는 이것을 신규 원문으로 분류하지 않으며 사실·분량·출고 품질을 보증하지 않는다.
 
-The first three require a reviewer, review time, reason, and evidence from both candidate and prior item. `distinct_followup` also requires `change_summary` and `changed_dimensions`. Merely selecting a label cannot substitute for source reading. No title similarity, word-overlap score, or unsupported semantic classifier is used.
-
-Candidate statuses are `exclude_duplicate`, `hold`, `review_required`, `unassessed_missing_coverage`, or `eligible_in_checked_scope`. The last means only that the recorded, reviewed comparisons pass within the checked scope. It is not a writing approval or confirmation of primary-source facts. Output never licenses an unqualified “no duplicates” claim.
-
-## Publication feed
-
-No JSON/RSS endpoint is assumed or created. The schema is an evidence contract for records actually read through supported tools. A future publisher-maintained feed is optional; until verified, use the existing PolicyWiki index and detail pages.
+`source=policywiki` 또는 source가 없는 과거 입력은 기존 Claude 공개호 대조 형식의 읽기 호환 경로다. 이 경로의 GPT/국내 제외 규칙을 새로운 Gmail 대조에 적용하지 않는다. 웹 보조 기록은 Gmail의 충족된 확인 범위를 실패로 덮어쓰지 않는다. 기존 실패 관찰은 삭제하지 말고 새 관찰로 보완한다.

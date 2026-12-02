@@ -34,12 +34,30 @@
       "items": {
         "$ref": "#/$defs/candidate"
       }
+    },
+    "duplicate_date_range": {
+      "type": "object",
+      "description": "Optional explicit request for a different inclusive KST sent-mail review period. Collection dates are independent.",
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        }
+      }
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:kiat:cloud-issue-input:1.0",
   "title": "KIAT observed snapshot and evidence-led duplicate comparison",
-  "description": "Proposed evidence input contract; not an existing or deployed website feed.",
+  "description": "Observed Gmail sent-mail and legacy auxiliary website evidence; no automatic collection or publication certification.",
   "$defs": {
     "evidence": {
       "type": "object",
@@ -168,15 +186,14 @@
         "kind": {
           "enum": [
             "brief",
-            "watch"
+            "watch",
+            "candidate",
+            "summary"
           ]
         },
         "ordinal": {
           "type": "integer",
-          "enum": [
-            1,
-            2
-          ]
+          "minimum": 1
         },
         "title": {
           "type": "string",
@@ -201,6 +218,13 @@
           "items": {
             "$ref": "#/$defs/source"
           }
+        },
+        "prior_use": {
+          "enum": [
+            "candidate_list",
+            "detailed_summary",
+            "formal"
+          ]
         }
       }
     },
@@ -243,14 +267,18 @@
         "series": {
           "enum": [
             "international",
-            "domestic"
+            "domestic",
+            "weekly",
+            "mixed",
+            "daily"
           ]
         },
         "publication_status": {
           "enum": [
             "public",
             "draft",
-            "unknown"
+            "unknown",
+            "sent"
           ]
         },
         "detail_url": {
@@ -286,6 +314,27 @@
           "items": {
             "$ref": "#/$defs/item"
           }
+        },
+        "message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sent_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "attachment_inventory_complete": {
+          "type": "boolean"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attachment"
+          }
         }
       }
     },
@@ -307,7 +356,8 @@
             "public_none",
             "accessible",
             "partial",
-            "inaccessible"
+            "inaccessible",
+            "sent_none"
           ]
         },
         "issue_ids": {
@@ -460,6 +510,9 @@
           "items": {
             "$ref": "#/$defs/relationship"
           }
+        },
+        "reuse_disclosure": {
+          "$ref": "#/$defs/reuse_disclosure"
         }
       }
     },
@@ -520,9 +573,186 @@
           "items": {
             "$ref": "#/$defs/issue"
           }
+        },
+        "source": {
+          "enum": [
+            "gmail_sent",
+            "policywiki"
+          ]
+        },
+        "mailbox_profile_email": {
+          "type": "string"
+        },
+        "search_query": {
+          "type": "string"
+        },
+        "all_pages_read": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "source"
+            ],
+            "properties": {
+              "source": {
+                "const": "gmail_sent"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mailbox_profile_email",
+              "search_query",
+              "all_pages_read"
+            ],
+            "properties": {
+              "issues": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/mail_issue"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "attachment": {
+      "type": "object",
+      "required": [
+        "filename",
+        "format",
+        "read_status"
+      ],
+      "properties": {
+        "filename": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "md",
+            "pdf",
+            "hwpx",
+            "other"
+          ]
+        },
+        "read_status": {
+          "enum": [
+            "complete",
+            "partial",
+            "inaccessible",
+            "excluded_same_content",
+            "excluded_other"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equivalent_md": {
+          "type": "string"
+        },
+        "exclusion_reason": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "equivalent_pdf": {
+          "type": "string",
+          "description": "Corresponding PDF filename when the same content is read from PDF."
+        }
+      }
+    },
+    "mail_issue": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/issue"
+        },
+        {
+          "required": [
+            "message_id",
+            "from_address",
+            "sent_at",
+            "attachment_inventory_complete",
+            "attachments"
+          ],
+          "properties": {
+            "publication_status": {
+              "const": "sent"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/item"
+                  },
+                  {
+                    "required": [
+                      "prior_use"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reuse_disclosure": {
+      "type": "object",
+      "required": [
+        "classification",
+        "prior_item_ids",
+        "added_value",
+        "reviewer",
+        "reviewed_at",
+        "evidence"
+      ],
+      "properties": {
+        "classification": {
+          "const": "deepening"
+        },
+        "prior_item_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "added_value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
         }
       }
     }
   }
 }
-

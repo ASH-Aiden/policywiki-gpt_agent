@@ -39,6 +39,27 @@ def relationship(prior, relation="unrelated", **extras):
     return record
 
 
+def mail_fixture():
+    data = fixture()
+    snap = data["snapshot"]
+    snap.update(source="gmail_sent", mailbox_profile_email="editor@example.invalid",
+                search_query=date_plan(data["issue_date"])["gmail_search"]["query"], all_pages_read=True)
+    for check in snap["day_checks"]:
+        if check["status"] == "public_none":
+            check["status"] = "sent_none"
+    issue = snap["issues"][0]
+    issue.update(message_id="synthetic-message", from_address="editor@example.invalid",
+                 sent_at="2026-12-01T01:00:00+09:00", publication_status="sent",
+                 attachment_inventory_complete=True,
+                 attachments=[{"filename": "SYNTHETIC.md", "format": "md", "read_status": "complete",
+                               "evidence": [evidence("https://example.invalid/attachment")]},
+                              {"filename": "SYNTHETIC.hwpx", "format": "hwpx", "read_status": "inaccessible",
+                               "equivalent_md": "SYNTHETIC.md"}])
+    for item in issue["items"]:
+        item["prior_use"] = "formal"
+    return data
+
+
 class CloudIssueTests(unittest.TestCase):
     def test_monday_uses_friday_sunday_and_four_calendar_dedupe_days(self):
         plan = date_plan("2026-11-30")
@@ -195,6 +216,164 @@ class CloudIssueTests(unittest.TestCase):
         new["sources"][0]["evidence"][0]["basis"] = "publication_index"
         data["candidates"] = [new]
         self.assertEqual(evaluate(data)["candidates"][0]["status"], "hold")
+
+    def test_gmail_includes_all_authors_weekly_and_resent_old_issue(self):
+        data = mail_fixture()
+        issue = data["snapshot"]["issues"][0]
+        issue.update(author_system="GPT", series="weekly", issue_date="2026-11-20",
+                     sent_at="2026-11-30T15:00:00Z")
+        issue["items"] = issue["items"][:1]
+        out = evaluate(data)
+        self.assertTrue(out["current_primary_review_satisfied"])
+        self.assertEqual(out["coverage"]["item_count"], 1)
+        self.assertEqual(out["coverage"]["excluded_issues"], [])
+
+    def test_gmail_query_uses_epoch_kst_boundaries_without_recipient(self):
+        plan = date_plan("2026-12-02")
+        search = plan["gmail_search"]
+        self.assertEqual(search["start_inclusive_epoch"], 1795878000)
+        self.assertEqual(search["end_exclusive_epoch"], 1796223600)
+        self.assertEqual(search["query"], "in:sent after:1795877999 before:1796223600")
+        data = mail_fixture()
+        data["snapshot"]["search_query"] += " to:editor@example.invalid"
+        self.assertFalse(evaluate(data)["current_primary_review_satisfied"])
+
+    def test_gmail_weekly_six_items_keep_their_ordinals(self):
+        data = mail_fixture()
+        issue = data["snapshot"]["issues"][0]
+        issue["series"] = "weekly"
+        template = issue["items"][0]
+        issue["items"] = []
+        for ordinal in range(1, 7):
+            item = deepcopy(template)
+            item.update(id=f"synthetic-weekly-{ordinal}", kind="watch", ordinal=ordinal)
+            issue["items"].append(item)
+        out = evaluate(data)
+        self.assertTrue(out["current_primary_review_satisfied"])
+        self.assertEqual(out["coverage"]["watch_count"], 6)
+
+    def test_gmail_unsupported_historical_hwpx_is_excluded_without_gap(self):
+        out = evaluate(mail_fixture())
+        self.assertTrue(out["coverage"]["complete"])
+        self.assertEqual(out["coverage"]["excluded_attachments"][0]["reason"], "중복 대조 제외(동일 내용의 MD 사용)")
+
+    def test_gmail_truncated_md_or_missing_page_is_not_complete(self):
+        data = mail_fixture()
+        data["snapshot"]["issues"][0]["attachments"][0]["read_status"] = "partial"
+        self.assertFalse(evaluate(data)["current_primary_review_satisfied"])
+
+    def test_gmail_pdf_substitutes_for_missing_md_but_hwpx_alone_is_not_content(self):
+        data = mail_fixture()
+        attachments = data["snapshot"]["issues"][0]["attachments"]
+        attachments[0].update(filename="SYNTHETIC.pdf", format="pdf")
+        out = evaluate(data)
+        self.assertTrue(out["current_primary_review_satisfied"])
+        self.assertIn("PDF 사용", out["coverage"]["excluded_attachments"][0]["reason"])
+        attachments.pop(0)
+        out = evaluate(data)
+        self.assertFalse(out["current_primary_review_satisfied"])
+        self.assertTrue(any("report_content_not_read" in x for x in out["coverage"]["gaps"]))
+        data = mail_fixture()
+        data["snapshot"]["all_pages_read"] = False
+        self.assertFalse(evaluate(data)["current_primary_review_satisfied"])
+
+    def test_gmail_profile_and_actual_sender_must_be_confirmed(self):
+        data = mail_fixture()
+        data["snapshot"]["mailbox_profile_email"] = "other@example.invalid"
+        self.assertFalse(evaluate(data)["current_primary_review_satisfied"])
+        data = mail_fixture()
+        data["snapshot"]["issues"][0]["from_address"] = "other@example.invalid"
+        self.assertFalse(evaluate(data)["current_primary_review_satisfied"])
+
+    def test_gmail_formal_same_original_is_excluded(self):
+        data = mail_fixture()
+        data["candidates"] = [candidate(doi="10.1234/synthetic-brief")]
+        self.assertEqual(evaluate(data)["candidates"][0]["status"], "exclude_duplicate")
+
+    def test_gmail_prior_summary_requires_evidenced_deepening_disclosure(self):
+        data = mail_fixture()
+        prior = data["snapshot"]["issues"][0]["items"][0]
+        prior["prior_use"] = "detailed_summary"
+        new = candidate(doi="10.1234/synthetic-brief")
+        new["relationships"] = [relationship(i) for i in data["snapshot"]["issues"][0]["items"][1:]]
+        data["candidates"] = [new]
+        result = evaluate(data)["candidates"][0]
+        self.assertEqual(result["status"], "review_required")
+        self.assertEqual(result["newness"], "deepening_of_prior_summary")
+        new["reuse_disclosure"] = {"classification": "deepening", "prior_item_ids": [prior["id"]],
+                                  "added_value": "SYNTHETIC comparison of additional implementation clauses.",
+                                  "reviewer": "fixture", "reviewed_at": "2026-12-01T12:00:00+09:00",
+                                  "evidence": [evidence(new["sources"][0]["url"], "candidate"), evidence(prior["sources"][0]["url"], "prior")]}
+        result = evaluate(data)["candidates"][0]
+        self.assertEqual(result["status"], "eligible_in_checked_scope")
+        self.assertTrue(result["disclosure_required"])
+        self.assertNotEqual(result["newness"], "new")
+
+    def test_gmail_candidate_list_is_not_formal_publication(self):
+        data = mail_fixture()
+        data["snapshot"]["issues"][0]["items"][0]["prior_use"] = "candidate_list"
+        new = candidate(doi="10.1234/synthetic-brief")
+        new["relationships"] = [relationship(i) for i in data["snapshot"]["issues"][0]["items"][1:]]
+        data["candidates"] = [new]
+        result = evaluate(data)["candidates"][0]
+        self.assertEqual(result["status"], "eligible_in_checked_scope")
+        self.assertEqual(result["newness"], "previously_listed")
+
+    def test_legacy_website_alone_does_not_satisfy_current_primary_review(self):
+        out = evaluate(fixture())
+        self.assertTrue(out["coverage"]["complete"])
+        self.assertFalse(out["current_primary_review_satisfied"])
+
+    def test_auxiliary_website_failure_does_not_override_complete_gmail(self):
+        data = mail_fixture()
+        data["snapshot"]["website_auxiliary"] = {"status": "inaccessible"}
+        self.assertTrue(evaluate(data)["current_primary_review_satisfied"])
+
+    def test_configured_account_is_independent_of_observed_profile_and_sender(self):
+        data = mail_fixture()
+        self.assertTrue(evaluate(data, expected_mailbox="EDITOR@example.invalid")["current_primary_review_satisfied"])
+        data["candidates"] = [candidate(doi="10.1234/synthetic-brief")]
+        wrong_account = evaluate(data, expected_mailbox="different@example.invalid")
+        self.assertFalse(wrong_account["current_primary_review_satisfied"])
+        self.assertEqual(wrong_account["coverage"]["item_count"], 0)
+        self.assertEqual(wrong_account["candidates"][0]["status"], "unassessed_missing_coverage")
+        data["snapshot"]["mailbox_profile_email"] = ""
+        self.assertFalse(evaluate(data)["current_primary_review_satisfied"])
+
+    def test_hwpx_with_unrelated_md_needs_its_corresponding_md_or_pdf(self):
+        data = mail_fixture()
+        attachments = data["snapshot"]["issues"][0]["attachments"]
+        attachments[0]["filename"] = "Unrelated.md"
+        self.assertFalse(evaluate(data)["current_primary_review_satisfied"])
+        pdf = dict(attachments[0], filename="Verified edition.pdf", format="pdf")
+        attachments.append(pdf)
+        attachments[1]["equivalent_pdf"] = pdf["filename"]
+        result = evaluate(data)
+        self.assertTrue(result["current_primary_review_satisfied"])
+        self.assertEqual(result["coverage"]["excluded_attachments"][0]["equivalent_file"], pdf["filename"])
+
+    def test_later_mail_does_not_enter_an_earlier_same_day_observation(self):
+        data = mail_fixture()
+        data["snapshot"]["observed_at"] = "2026-12-01T00:59:59+09:00"
+        result = evaluate(data)["coverage"]
+        self.assertEqual(result["issue_count"], 0)
+        self.assertIn("after_observation", [i["reason"] for i in result["excluded_issues"]])
+
+    def test_explicit_mail_window_keeps_the_original_collection_plan(self):
+        data = mail_fixture()
+        custom = {"start": "2026-11-30", "end": "2026-12-01"}
+        data["duplicate_date_range"] = custom
+        plan = date_plan(data["issue_date"], duplicate_date_range=custom)
+        self.assertEqual(plan["collection_dates"], ["2026-11-30"])
+        self.assertEqual(plan["duplicate_dates"], ["2026-11-30", "2026-12-01"])
+        snap = data["snapshot"]
+        snap["search_query"] = plan["gmail_search"]["query"]
+        snap["day_checks"] = [d for d in snap["day_checks"] if d["date"] in plan["duplicate_dates"]]
+        self.assertTrue(evaluate(data)["current_primary_review_satisfied"])
+        for invalid in ({"start": "2026-12-02", "end": "2026-12-01"},
+                        {"start": "2026-11-30", "end": "2026-12-02"}):
+            with self.assertRaises(ValueError):
+                date_plan(data["issue_date"], duplicate_date_range=invalid)
 
 
 if __name__ == "__main__":

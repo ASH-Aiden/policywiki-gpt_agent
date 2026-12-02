@@ -12,7 +12,7 @@
   },
   "apps": "./.app.json",
   "name": "kiat-policy-publication",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "공식 원문 수집·선정, 정책브리프·동향워치 집필과 검증, 한글·PDF·MD 검수. 기본값은 검토모드이며 발송은 설치자의 별도 승인 후 수행합니다.",
   "author": {
     "name": "안승환"

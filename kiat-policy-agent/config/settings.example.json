@@ -3,14 +3,11 @@
   "mode": "review",
   "timezone": "Asia/Seoul",
   "policywiki_index_url": "https://policywiki-d95ba8.pages.dev/brief/",
-  "claude_duplicate_window": {
-    "previous_calendar_days": 3,
-    "include_already_public_execution_day": true
-  },
   "gmail": {
     "authentication": "end_user",
     "sender_email": null,
-    "recipient_email": null
+    "recipient_email": null,
+    "history_mailbox_email": null
   },
   "delivery": {
     "send_email": false,
@@ -36,5 +33,11 @@
     "hwpx",
     "pdf",
     "source_register_md"
-  ]
+  ],
+  "duplicate_review": {
+    "primary_source": "gmail_sent",
+    "previous_calendar_days": 3,
+    "include_execution_day_through_check": true,
+    "auxiliary_source": "policywiki"
+  }
 }

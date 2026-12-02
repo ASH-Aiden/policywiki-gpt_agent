@@ -22,7 +22,8 @@
 
 - 공식 웹 발행처와 설치자가 지정한 Gmail 메일링에서 실제 자료를 수집합니다. 접근 실패와 신규 자료 없음은 구분해 기록합니다.
 - 실행일 `D`와 수집 범위는 `Asia/Seoul` 기준으로 확정합니다. 정기 월요일 회차는 직전 금~일, 화~금요일 회차는 전날 수집분을 대상으로 하며, 수동 지정 범위와 재개 회차는 각각 명시합니다.
-- [PolicyWiki /brief/](https://policywiki-d95ba8.pages.dev/brief/)에서 `D-3`~`D-1`의 Claude 발행분과 이미 공개된 `D`일호를 확인합니다. 각 회차의 정책브리프·동향워치 전체를 교차 대조하고, 동일 원문이나 주제 중복 후보는 교체합니다.
+- 후보 선정 전과 검토 파일 제공 또는 승인된 발송 직전에 보낸편지함을 확인합니다. 한국시간 D-3 00:00부터 D일 조회 시점까지 수신자 제한 없이 조회하고 Claude·GPT·일간·주간·재발송 메일의 MD·PDF 전문을 대조합니다. 후보 목록 수록·상세 요약 배포·정식 발행을 구분합니다. 상세 요약을 확장할 때는 선행 자료와 추가 분석 근거를 밝히고, 정식 기발행 중복은 교체합니다.
+- 과거의 같은 내용 HWPX는 대응 MD 또는 PDF로 대조합니다. 이번 회차의 HWPX 제작·검수·직접 PDF 변환은 수행합니다. 홈페이지는 보조 확인 경로입니다. [중복 대조 규칙](plugins/kiat-policy-publication/skills/kiat-select-topics/references/duplicate-review.md)
 - 원문 수치·날짜·주요 사실을 정확한 쪽·절·문단에 연결합니다. 원문 사실과 편집자의 해석을 구분하고, 읽지 못한 자료를 검증 완료로 표시하지 않습니다.
 - MD 내용, HWPX 구조, 실제 변환한 PDF의 글꼴·한글·면 배치를 함께 확인합니다. 자료나 실행 도구가 부족하면 실제 완료 범위와 남은 항목을 기록합니다.
 
@@ -48,15 +49,15 @@
 
 ## 설치
 
-관리자는 ChatGPT의 `Admin → Plugins → Add → Import marketplace`에서 **Source**에 `https://github.com/ASH-Aiden/policy-intelligence`를 입력하고 **Path**는 비워 둡니다. 현재 설치에는 저장소 루트의 [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json)을 사용합니다. 해당 목록은 `kiat-policy-agent/plugins/kiat-policy-publication`의 [플러그인 manifest](plugins/kiat-policy-publication/plugin.json)를 가리킵니다. `kiat-policy-agent/.agents/plugins/marketplace.json`은 독립 배포본 원형으로 보존한 파일이며 현재 저장소 가져오기 경로로 지정하지 않습니다. 설치 절차와 Gmail·예약 설정은 [ChatGPT 설치 안내](docs/setup-chatgpt.md)를 따릅니다.
+관리자는 ChatGPT의 `Admin → Plugins → Add → Import marketplace`에서 **Source**에 `https://github.com/ASH-Aiden/policywiki-gpt_agent`를 입력하고 **Path**는 비워 둡니다. 현재 설치에는 저장소 루트의 [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json)을 사용합니다. 해당 목록은 `kiat-policy-agent/plugins/kiat-policy-publication`의 [플러그인 manifest](plugins/kiat-policy-publication/plugin.json)를 가리킵니다. `kiat-policy-agent/.agents/plugins/marketplace.json`은 독립 배포본 원형으로 보존한 파일이며 현재 저장소 가져오기 경로로 지정하지 않습니다. 설치 절차와 Gmail·예약 설정은 [ChatGPT 설치 안내](docs/setup-chatgpt.md)를 따릅니다.
 
 공식 근거: [OpenAI, Import and sync plugins from GitHub](https://learn.chatgpt.com/docs/enterprise/plugin-management)의 **Before you begin**, **Configure a marketplace sync**, **Supported formats** 절. 해당 문서에서 가져오기 권한과 파일 형식을 확인할 수 있습니다.
 
 ## 버전과 확인 범위
 
-기준 소스는 통합 플러그인 `1.0.3`이며, 배포 버전 **`1.0.4`**를 manifest에 반영했습니다. 준비 단계에서 기존 보조도구 시험 20건이 통과했고, `cloud_pipeline.py --check-only`는 `ready=true`, 누락 모듈·파일 0건을 반환했습니다. 구문·자원 검사는 [검증 기록](docs/verification.md)에 실제 검사 범위와 함께 정리합니다.
+GitHub 배포 버전은 **1.0.5**입니다. 2026년 12월 2일 운영 에이전트의 기본·예약 지침과 통합 플러그인 1.0.4에서 확인한 보낸편지함 대조 방식을 적용했습니다. 설치자가 연결한 Gmail 프로필을 사용하며, 확인할 계정을 지정할 때는 `gmail.history_mailbox_email`에 설정합니다. [검증 기록](docs/verification.md)
 
-GitHub 앱의 **ASH-Aiden 계정 연결**과 비공개 저장소 **ASH-Aiden/policy-intelligence**에 대한 쓰기 권한을 확인했습니다. 배포 대상은 해당 저장소의 `kiat-policy-agent/` 폴더이며, 현재 **원격 커밋 확인 대기** 상태입니다. 배포본의 ChatGPT 가져오기와 전체 업무 과정은 미검증입니다. 계정 연결 확인, 파일 업로드, 설치·실행 결과를 각각 구분합니다.
+배포 파일과 설치 안내는 이 비공개 저장소의 `main`에서 확인할 수 있습니다. 설치 결과와 실제 회차 수행 결과는 설치 환경의 기록으로 확인합니다.
 
 2026년 12월 2일 기존 운영 에이전트에서 참조파일 이름 변경 후 한 줄 응답이 정상 반환되는 것을 확인했습니다. **이 관찰은 본 저장소의 ChatGPT 가져오기 성공이나 수집부터 보고서 제작까지 전체 과정의 성공을 입증하지 않습니다.** 배포본의 실제 검증 상태와 필요한 후속 시험은 [검증 기록](docs/verification.md)에 구분합니다.
 
@@ -72,6 +73,6 @@ KoPub·Paperlogy 일반 글꼴 **12개 파일은 원본 바이트를 유지**합
 
 ## 이용·재배포 범위
 
-이 배포본의 업로드 대상은 지정된 접근자의 업무 검토와 설치 시험을 위한 비공개 저장소 `ASH-Aiden/policy-intelligence`입니다. 공개 재배포 허가 범위는 별도로 확정해야 하며, 이 문서는 MIT 등 오픈소스 라이선스를 부여하지 않습니다. 포함된 외부 글꼴·양식·코드에는 각 구성요소의 이용조건이 적용됩니다. [외부 구성요소 안내](THIRD_PARTY_NOTICES.md)와 [플러그인의 라이선스 자료](plugins/kiat-policy-publication/licenses/)를 확인합니다.
+이 배포본의 업로드 대상은 지정된 접근자의 업무 검토와 설치 시험을 위한 비공개 저장소 `ASH-Aiden/policywiki-gpt_agent`입니다. 공개 재배포 허가 범위는 별도로 확정해야 하며, 이 문서는 MIT 등 오픈소스 라이선스를 부여하지 않습니다. 포함된 외부 글꼴·양식·코드에는 각 구성요소의 이용조건이 적용됩니다. [외부 구성요소 안내](THIRD_PARTY_NOTICES.md)와 [플러그인의 라이선스 자료](plugins/kiat-policy-publication/licenses/)를 확인합니다.
 
 Gmail 원문·첨부, 인증정보, 개인 메모리·대화, 실제 수신자 목록은 공유용 예시로 포함하지 않습니다. 운영 중 생성하는 보고서와 근거 기록의 보존 위치도 설치자가 자신의 권한 범위에서 정합니다.
