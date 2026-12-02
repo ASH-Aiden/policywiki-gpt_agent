@@ -1,4 +1,4 @@
-# policy-intelligence
+# policywiki-gpt_agent
 
 ## KIAT 산업기술정책 에이전트
 
