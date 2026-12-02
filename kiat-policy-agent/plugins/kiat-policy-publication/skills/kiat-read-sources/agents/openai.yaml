@@ -1,0 +1,4 @@
+interface:
+  display_name: "원문 판독·자료별 요약"
+  short_description: "열람한 원문마다 주요 내용과 정확한 쪽·문단을 기록"
+  default_prompt: "$kiat-read-sources 스킬을 사용해 원문 판독·자료별 요약 작업을 수행해 주세요"

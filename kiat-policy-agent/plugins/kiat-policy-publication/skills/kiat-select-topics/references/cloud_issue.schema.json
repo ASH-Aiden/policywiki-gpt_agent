@@ -1,0 +1,528 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "issue_date",
+    "snapshot"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "issue_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "collection_dates": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "previous_snapshot_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/snapshot"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kiat:cloud-issue-input:1.0",
+  "title": "KIAT observed snapshot and evidence-led duplicate comparison",
+  "description": "Proposed evidence input contract; not an existing or deployed website feed.",
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": [
+        "url",
+        "locator",
+        "statement",
+        "observed_at",
+        "method",
+        "basis"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "method": {
+          "enum": [
+            "browser",
+            "web",
+            "connector",
+            "user_file",
+            "local_verified_copy"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "primary_source",
+            "publication_reference",
+            "publication_body",
+            "publication_index"
+          ]
+        },
+        "side": {
+          "enum": [
+            "candidate",
+            "prior"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "url",
+        "role",
+        "identity_scope",
+        "evidence"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "role": {
+          "const": "primary"
+        },
+        "identity_scope": {
+          "enum": [
+            "document",
+            "collection",
+            "unknown"
+          ]
+        },
+        "doi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_id": {
+          "type": "object",
+          "required": [
+            "namespace",
+            "value"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "body_status",
+        "body_evidence",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "brief",
+            "watch"
+          ]
+        },
+        "ordinal": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body_status": {
+          "enum": [
+            "complete",
+            "partial",
+            "inaccessible"
+          ]
+        },
+        "body_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "id",
+        "issue_date",
+        "author_system",
+        "series",
+        "publication_status",
+        "detail_url",
+        "detail_status",
+        "item_list_complete",
+        "author_evidence",
+        "publication_evidence",
+        "items"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issue_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "author_system": {
+          "enum": [
+            "Claude",
+            "GPT",
+            "Other",
+            "unknown"
+          ]
+        },
+        "author_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "series": {
+          "enum": [
+            "international",
+            "domestic"
+          ]
+        },
+        "publication_status": {
+          "enum": [
+            "public",
+            "draft",
+            "unknown"
+          ]
+        },
+        "detail_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "detail_status": {
+          "enum": [
+            "complete",
+            "partial",
+            "inaccessible"
+          ]
+        },
+        "item_list_complete": {
+          "type": "boolean"
+        },
+        "author_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "publication_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      }
+    },
+    "day_check": {
+      "type": "object",
+      "required": [
+        "date",
+        "status",
+        "issue_ids",
+        "evidence"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "public_none",
+            "accessible",
+            "partial",
+            "inaccessible"
+          ]
+        },
+        "issue_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "required": [
+        "prior_item_id",
+        "relation",
+        "reason"
+      ],
+      "properties": {
+        "prior_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "enum": [
+            "same_announcement",
+            "distinct_followup",
+            "unrelated",
+            "unclear"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "change_summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "changed_dimensions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "legal_effect",
+              "scope",
+              "funding",
+              "implementation_schedule",
+              "technical_method",
+              "new_data",
+              "new_results"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "enum": [
+                  "same_announcement",
+                  "distinct_followup",
+                  "unrelated"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reviewer",
+              "reviewed_at",
+              "evidence"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "distinct_followup"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "change_summary",
+              "changed_dimensions"
+            ]
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "sources",
+        "relationships"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intended_kind": {
+          "enum": [
+            "brief",
+            "watch"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationship"
+          }
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "required": [
+        "index_url",
+        "index_status",
+        "observed_at",
+        "recorded_at",
+        "content_updated_at",
+        "index_evidence",
+        "day_checks",
+        "issues"
+      ],
+      "properties": {
+        "index_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "index_status": {
+          "enum": [
+            "complete",
+            "partial",
+            "inaccessible"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "content_updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "index_evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "day_checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/day_check"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      }
+    }
+  }
+}
+

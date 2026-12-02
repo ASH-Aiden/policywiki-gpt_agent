@@ -1,0 +1,4 @@
+interface:
+  display_name: "후보 비교·주제 선정"
+  short_description: "브리프 한 건과 워치 두 건을 후보 간 차이와 함께 선정"
+  default_prompt: "$kiat-select-topics 스킬을 사용해 후보 비교·주제 선정 작업을 수행해 주세요"

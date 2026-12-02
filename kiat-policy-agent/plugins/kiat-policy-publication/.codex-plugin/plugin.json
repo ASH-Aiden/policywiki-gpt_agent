@@ -1,0 +1,22 @@
+{
+  "interface": {
+    "category": "Productivity",
+    "composerIcon": "./assets/icon.png",
+    "defaultPrompt": "검토모드로 이번 회차의 공식 원문을 수집하고 정책브리프·동향워치와 HWPX·PDF·선정목록 파일을 제공해 주세요.",
+    "developerName": "안승환",
+    "displayName": "KIAT 산업기술정책 통합 발행",
+    "logo": "./assets/icon.png",
+    "longDescription": "공식 원문 수집, 후보 선정, 정책브리프 1건과 동향워치 2건 작성·원문 대조, 한글·PDF·MD 검수를 연결합니다. 기본값은 파일 제공으로 끝내는 검토모드이며, 메일 발송은 설치자의 별도 승인과 계정·수신자 설정이 필요합니다.",
+    "shortDescription": "원문 수집·집필·검증과 한글 조판",
+    "capabilities": []
+  },
+  "apps": "./.app.json",
+  "name": "kiat-policy-publication",
+  "version": "1.0.4",
+  "description": "공식 원문 수집·선정, 정책브리프·동향워치 집필과 검증, 한글·PDF·MD 검수. 기본값은 검토모드이며 발송은 설치자의 별도 승인 후 수행합니다.",
+  "author": {
+    "name": "안승환"
+  },
+  "keywords": [],
+  "skills": "./skills"
+}

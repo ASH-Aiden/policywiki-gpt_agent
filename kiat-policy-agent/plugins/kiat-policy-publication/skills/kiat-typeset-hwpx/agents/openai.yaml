@@ -1,0 +1,4 @@
+interface:
+  display_name: "한글 템플릿 조판"
+  short_description: "샘플 한글 서식으로 조판하고 어절 분리와 괄호 굵기를 검사"
+  default_prompt: "$kiat-typeset-hwpx 스킬을 사용해 한글 템플릿 조판 작업을 수행해 주세요"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "원고 주장별 원문 대조"
+  short_description: "주장별 수치·조건·정책 상태를 원문 쪽수와 재대조"
+  default_prompt: "$kiat-verify-claims 스킬을 사용해 원고 주장별 원문 대조 작업을 수행해 주세요"

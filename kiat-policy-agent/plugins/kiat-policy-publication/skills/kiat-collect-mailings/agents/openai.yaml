@@ -1,0 +1,4 @@
+interface:
+  display_name: "지정 메일링 수집"
+  short_description: "지정 발신자의 메일과 기사 링크를 확인해 원 발행처로 연결"
+  default_prompt: "$kiat-collect-mailings 스킬을 사용해 지정 메일링 수집 작업을 수행해 주세요"

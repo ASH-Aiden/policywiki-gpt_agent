@@ -1,0 +1,4 @@
+interface:
+  display_name: "PDF 변환"
+  short_description: "최종 한글 파일을 직접 PDF화하고 렌더링 결과를 확인"
+  default_prompt: "$kiat-render-pdf 스킬을 사용해 PDF 변환 작업을 수행해 주세요"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "발행 총괄·회차 관리"
+  short_description: "발행일, 서울시간 수집 범위, 중단 후 재개 지점을 관리"
+  default_prompt: "$kiat-manage-issue 스킬을 사용해 발행 총괄·회차 관리 작업을 수행해 주세요"

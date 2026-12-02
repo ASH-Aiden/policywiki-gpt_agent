@@ -1,0 +1,4 @@
+interface:
+  display_name: "산업기술정책브리프 작성"
+  short_description: "해외 정책 원문에 근거해 한 쪽 요약과 정책브리프 본문 집필"
+  default_prompt: "$kiat-write-policy-brief 스킬을 사용해 산업기술정책브리프 작성 작업을 수행해 주세요"

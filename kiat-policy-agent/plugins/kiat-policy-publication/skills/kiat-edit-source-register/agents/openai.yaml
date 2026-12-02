@@ -1,0 +1,4 @@
+interface:
+  display_name: "선정목록·브리핑 MD 편집"
+  short_description: "확인된 자료 전체를 비교표와 연결되는 상세 노트로 편집"
+  default_prompt: "$kiat-edit-source-register 스킬을 사용해 선정목록·브리핑 MD 편집 작업을 수행해 주세요"

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "mode": "review",
+  "timezone": "Asia/Seoul",
+  "policywiki_index_url": "https://policywiki-d95ba8.pages.dev/brief/",
+  "claude_duplicate_window": {
+    "previous_calendar_days": 3,
+    "include_already_public_execution_day": true
+  },
+  "gmail": {
+    "authentication": "end_user",
+    "sender_email": null,
+    "recipient_email": null
+  },
+  "delivery": {
+    "send_email": false,
+    "create_email_draft": false,
+    "publish_website": false,
+    "authorization_scope": null
+  },
+  "schedule": {
+    "enabled": false,
+    "example_weekdays": [
+      "MO",
+      "TU",
+      "WE",
+      "TH",
+      "FR"
+    ],
+    "example_local_time": "01:00",
+    "note": "Example only; create a real schedule in ChatGPT only when requested."
+  },
+  "expected_files": [
+    "policy_brief_md",
+    "trend_watch_md",
+    "hwpx",
+    "pdf",
+    "source_register_md"
+  ]
+}

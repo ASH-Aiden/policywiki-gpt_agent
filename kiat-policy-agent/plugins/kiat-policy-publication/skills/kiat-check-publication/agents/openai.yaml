@@ -1,0 +1,4 @@
+interface:
+  display_name: "출고 전 교차 검수"
+  short_description: "실제 파일의 내용·페이지 배치·근거·발송본 일치를 확인"
+  default_prompt: "$kiat-check-publication 스킬을 사용해 출고 전 교차 검수 작업을 수행해 주세요"

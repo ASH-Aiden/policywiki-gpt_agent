@@ -1,0 +1,17 @@
+# Installation-specific configuration and secrets
+.env
+.env.*
+!.env.example
+config/settings.json
+*credentials*.json
+*token*.json
+# Mail, run state, private source material and generated outputs
+private/
+mail/
+memory/
+issues/
+outputs/
+artifacts/
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,4 @@
+interface:
+  display_name: "공식 웹자료 수집"
+  short_description: "활성 수집처를 대조하고 발행기관의 직접 원문 경로를 확보"
+  default_prompt: "$kiat-collect-web 스킬을 사용해 공식 웹자료 수집 작업을 수행해 주세요"

@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0",
+  "fixture": true,
+  "warning": "Synthetic test data. Never use as actual KIAT candidate or evidence.",
+  "issue_date": "2026-12-01",
+  "collection_dates": [
+    "2026-11-30"
+  ],
+  "snapshot": {
+    "index_url": "https://example.invalid/brief/",
+    "index_status": "complete",
+    "observed_at": "2026-12-01T12:00:00+09:00",
+    "recorded_at": "2026-12-01T12:00:00+09:00",
+    "content_updated_at": null,
+    "index_evidence": [
+      {
+        "url": "https://example.invalid/brief/",
+        "locator": "Fixture entire index",
+        "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+        "observed_at": "2026-12-01T12:00:00+09:00",
+        "method": "user_file",
+        "basis": "publication_index"
+      }
+    ],
+    "day_checks": [
+      {
+        "date": "2026-11-28",
+        "status": "public_none",
+        "issue_ids": [],
+        "evidence": [
+          {
+            "url": "https://example.invalid/brief/",
+            "locator": "Fixture date rows",
+            "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+            "observed_at": "2026-12-01T12:00:00+09:00",
+            "method": "user_file",
+            "basis": "publication_index"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-29",
+        "status": "public_none",
+        "issue_ids": [],
+        "evidence": [
+          {
+            "url": "https://example.invalid/brief/",
+            "locator": "Fixture date rows",
+            "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+            "observed_at": "2026-12-01T12:00:00+09:00",
+            "method": "user_file",
+            "basis": "publication_index"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-30",
+        "status": "public_none",
+        "issue_ids": [],
+        "evidence": [
+          {
+            "url": "https://example.invalid/brief/",
+            "locator": "Fixture date rows",
+            "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+            "observed_at": "2026-12-01T12:00:00+09:00",
+            "method": "user_file",
+            "basis": "publication_index"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-01",
+        "status": "accessible",
+        "issue_ids": [
+          "synthetic-issue"
+        ],
+        "evidence": [
+          {
+            "url": "https://example.invalid/brief/",
+            "locator": "Fixture date rows",
+            "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+            "observed_at": "2026-12-01T12:00:00+09:00",
+            "method": "user_file",
+            "basis": "publication_index"
+          }
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "id": "synthetic-issue",
+        "issue_date": "2026-12-01",
+        "author_system": "Claude",
+        "author_label": "SYNTHETIC Claude fixture",
+        "series": "international",
+        "publication_status": "public",
+        "detail_url": "https://example.invalid/brief/synthetic",
+        "detail_status": "complete",
+        "item_list_complete": true,
+        "author_evidence": [
+          {
+            "url": "https://example.invalid/brief/",
+            "locator": "Fixture author",
+            "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+            "observed_at": "2026-12-01T12:00:00+09:00",
+            "method": "user_file",
+            "basis": "publication_body"
+          }
+        ],
+        "publication_evidence": [
+          {
+            "url": "https://example.invalid/brief/",
+            "locator": "Fixture index",
+            "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+            "observed_at": "2026-12-01T12:00:00+09:00",
+            "method": "user_file",
+            "basis": "publication_index"
+          }
+        ],
+        "items": [
+          {
+            "id": "synthetic-brief",
+            "kind": "brief",
+            "title": "SYNTHETIC brief 0",
+            "body_status": "complete",
+            "body_evidence": [
+              {
+                "url": "https://example.invalid/brief/",
+                "locator": "Fixture body",
+                "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+                "observed_at": "2026-12-01T12:00:00+09:00",
+                "method": "user_file",
+                "basis": "publication_body"
+              }
+            ],
+            "sources": [
+              {
+                "url": "https://example.invalid/source/0",
+                "role": "primary",
+                "identity_scope": "document",
+                "doi": "10.1234/synthetic-brief",
+                "evidence": [
+                  {
+                    "url": "https://example.invalid/brief/",
+                    "locator": "Fixture references",
+                    "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+                    "observed_at": "2026-12-01T12:00:00+09:00",
+                    "method": "user_file",
+                    "basis": "publication_reference"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "synthetic-watch1",
+            "kind": "watch",
+            "ordinal": 1,
+            "title": "SYNTHETIC watch 1",
+            "body_status": "complete",
+            "body_evidence": [
+              {
+                "url": "https://example.invalid/brief/",
+                "locator": "Fixture body",
+                "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+                "observed_at": "2026-12-01T12:00:00+09:00",
+                "method": "user_file",
+                "basis": "publication_body"
+              }
+            ],
+            "sources": [
+              {
+                "url": "https://example.invalid/source/1",
+                "role": "primary",
+                "identity_scope": "document",
+                "evidence": [
+                  {
+                    "url": "https://example.invalid/brief/",
+                    "locator": "Fixture references",
+                    "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+                    "observed_at": "2026-12-01T12:00:00+09:00",
+                    "method": "user_file",
+                    "basis": "publication_reference"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "synthetic-watch2",
+            "kind": "watch",
+            "ordinal": 2,
+            "title": "SYNTHETIC watch 2",
+            "body_status": "complete",
+            "body_evidence": [
+              {
+                "url": "https://example.invalid/brief/",
+                "locator": "Fixture body",
+                "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+                "observed_at": "2026-12-01T12:00:00+09:00",
+                "method": "user_file",
+                "basis": "publication_body"
+              }
+            ],
+            "sources": [
+              {
+                "url": "https://example.invalid/source/2",
+                "role": "primary",
+                "identity_scope": "document",
+                "evidence": [
+                  {
+                    "url": "https://example.invalid/brief/",
+                    "locator": "Fixture references",
+                    "statement": "SYNTHETIC FIXTURE, not observed or publishable evidence.",
+                    "observed_at": "2026-12-01T12:00:00+09:00",
+                    "method": "user_file",
+                    "basis": "publication_reference"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "candidates": []
+}
+
