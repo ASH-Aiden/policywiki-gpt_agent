@@ -4,6 +4,8 @@
 
 ## 1. 실제 확인 범위
 
+**GitHub 실행 결과** — [12월 22일 실행 #1](https://github.com/ASH-Aiden/policywiki-gpt_agent/actions/runs/51019764956/job/157516533364)의 설정 ZIP 시험과 복원 검사 두 단계가 통과했다. 저장소를 새로 가져와 잠금 목록의 파일 107개, 13개 스킬·두 마켓플레이스·설정 데이터, HWPX 37개 항목과 XML·HPF 19개를 검사했다. 두 Noto 압축본과 해제한 글꼴의 SHA-256을 확인하고 대조용 68개 경로를 복원했다. 설정 검사 182개, 선정 보조기 시험 36건과 동일 DOI 후보 제외 모의시험이 통과했다. 아래 대용량 본문 수신 제한은 초기 개별 파일 조회에 해당한다. [후속 ZIP 검사 결과](https://github.com/ASH-Aiden/policywiki-gpt_agent/actions/workflows/verify-restore.yml)에서 실행별 커밋과 다운로드 방식을 확인할 수 있다.
+
 | 구분 | 확인 결과 | 조치 |
 |---|---|---|
 | 기존 GitHub | 전체 파일 87개, 그중 통합 플러그인 71개. GitHub 표시는 public | 과거 문서의 비공개 전제를 정정했다. 기존 외부 구성요소와 권리 고지를 유지했다 |

@@ -11,8 +11,8 @@
       "git_blob": "8b46751027ba455ed9db73c34b74943fd994ce9e"
     },
     ".github/workflows/verify-restore.yml": {
-      "bytes": 676,
-      "git_blob": "76e2cd33343bddf7fa31f4970bfd7e02596edf6c"
+      "bytes": 4293,
+      "git_blob": "960a8c57a59f37c219a62c91312e0f18a5fc5e8b"
     },
     ".gitignore": {
       "bytes": 170,
@@ -91,12 +91,12 @@
       "git_blob": "5fb33e318642601051c5ab6383dd60b8add3c725"
     },
     "kiat-policy-agent/docs/restore-audit.md": {
-      "bytes": 14688,
-      "git_blob": "0242366143e286e36803558887913ebbcca191d0"
+      "bytes": 15560,
+      "git_blob": "aced1bf6ae0ab26182032233a4157d893c6c6109"
     },
     "kiat-policy-agent/docs/restore.md": {
-      "bytes": 11455,
-      "git_blob": "fc69a57dd1fcae8365493fd866430607a18aea32"
+      "bytes": 11881,
+      "git_blob": "1e156452b603d36a2ee46e32f827ca87ad6987c4"
     },
     "kiat-policy-agent/docs/setup-chatgpt.md": {
       "bytes": 10505,

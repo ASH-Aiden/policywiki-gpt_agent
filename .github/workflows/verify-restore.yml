@@ -16,7 +16,78 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Exercise review and scheduled ZIP generation with dummy inputs
-        run: node restore/test-pack.js
-      - name: Verify repository, HWPX, fonts, reference reconstruction and selection tests
-        run: python3 restore/verify.py --snapshot
+      - name: Download and compare the repository ZIP
+        run: |
+          export KIT_DIR="$RUNNER_TEMP/kiat-restore"
+          echo "KIT_DIR=$KIT_DIR" >> "$GITHUB_ENV"
+          if curl --fail --silent --show-error --location --retry 2 --max-time 60 \
+            "https://codeload.github.com/$GITHUB_REPOSITORY/zip/$GITHUB_SHA" -o "$RUNNER_TEMP/source.zip"; then
+            echo 'Testing GitHub download'
+          else
+            echo 'GitHub ZIP unavailable. Testing git archive at the same commit.'
+            git archive --format=zip --prefix=source/ --output="$RUNNER_TEMP/source.zip" HEAD
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from subprocess import check_output
+          import os
+          out = Path(os.environ["KIT_DIR"])
+          out.mkdir()
+          tracked = set(check_output(["git","ls-files","-z"]).decode().split("\0")[:-1])
+          with ZipFile(Path(os.environ["RUNNER_TEMP"]) / "source.zip") as z:
+              if z.testzip() is not None:
+                  raise ValueError("Archive CRC failed")
+              seen = set()
+              for entry in z.infolist():
+                  if entry.is_dir():
+                      continue
+                  name = entry.filename.split("/",1)[1]
+                  if name not in tracked or name in seen:
+                      raise ValueError("Unexpected archive path: "+name)
+                  seen.add(name)
+                  raw = z.read(entry)
+                  if raw != Path(name).read_bytes():
+                      raise ValueError("Byte mismatch: "+name)
+                  dest = out / name
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(raw)
+              if tracked != seen:
+                  raise ValueError("Incomplete archive")
+              print("ZIP paths and bytes matched checkout:",len(seen))
+          PY
+      - name: Test generated settings archives with two independent readers
+        run: |
+          cd "$KIT_DIR"
+          node restore/test-pack.js
+          node - <<'JS'
+          const fs = require('node:fs');
+          const {makeKit,zipKit} = require('./restore/pack.js');
+          const data = JSON.parse(fs.readFileSync('restore/data.js','utf8').trim().slice('const KIAT_DATA = '.length,-1));
+          for(const mode of ['review','scheduled']) {
+            const kit = makeKit(data,mode,mode==='review'?'':'tester@demo.test');
+            fs.writeFileSync(process.env.RUNNER_TEMP+'/'+mode+'.zip',Buffer.concat(zipKit(kit)));
+          }
+          JS
+          python3 - <<'PY'
+          import os, json, zipfile
+          from pathlib import Path
+          for mode in ('review','scheduled'):
+              with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP']) / (mode+'.zip')) as z:
+                  if z.testzip() or len(z.namelist()) != 11:
+                      raise ValueError(mode)
+                  settings = json.loads(z.read("private/settings.json"))
+                  if settings["mode"] != mode or settings["delivery"]["send_email"] != (mode == "scheduled"):
+                      raise ValueError("Wrong mode")
+                  if settings["delivery"]["create_email_draft"] or settings["delivery"]["publish_website"]:
+                      raise ValueError("Unexpected delivery options")
+                  if z.read("private/settings.json") not in z.read("02_기본지침.txt"):
+                      raise ValueError("Settings mismatch")
+                  for path in z.namelist():
+                      z.read(path).decode("utf-8")
+                  print(mode,"ZIP verified: 11 UTF-8 files, correct settings and CRC")
+          PY
+      - name: Verify skills, HWPX, fonts, reference reconstruction and selection tests
+        run: |
+          cd "$KIT_DIR"
+          python3 restore/verify.py --snapshot

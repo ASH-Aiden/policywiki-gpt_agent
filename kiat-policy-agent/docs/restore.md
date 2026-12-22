@@ -82,3 +82,5 @@ python restore/verify.py --snapshot
 ## 7. GitHub에서 내려받은 상태로 다시 검사하기
 
 Actions에서 **KIAT offline restore checks**를 선택해 원하는 브랜치의 Run workflow를 실행한다. [검사 정의](../../.github/workflows/verify-restore.yml)가 추가되거나 바뀔 때도 같은 검사를 수행한다. 저장소 읽기 권한으로 해당 리비전을 가져와 모의 설정 ZIP 생성과 Python 기본 검사, Noto OTF·참조판 복원을 실행한다. 실제 Gmail, 예약, 외부 게시, 원고 조판을 호출하거나 회차 결과물을 업로드하지 않는다. `--preflight`는 실제 실행환경에서 별도로 확인한다.
+
+검사 로그에서 **Testing GitHub download**는 GitHub의 해당 커밋 ZIP을 받았다는 뜻이다. 비공개 전환 등으로 ZIP을 받을 수 없으면 같은 커밋의 git archive를 사용하고 로그에 구분한다. 원격 ZIP의 모든 경로·바이트를 체크아웃과 대조한 뒤 풀어 놓은 파일로 검사한다. 설정 ZIP은 두 모드 모두 JavaScript 검사와 Python zipfile로 확인한다.
