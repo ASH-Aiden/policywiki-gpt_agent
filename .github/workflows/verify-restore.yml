@@ -91,3 +91,8 @@ jobs:
         run: |
           cd "$KIT_DIR"
           python3 restore/verify.py --snapshot
+      - name: Test local import with synthetic files only
+        run: |
+          cd "$KIT_DIR"
+          node --check restore/ui.js
+          python3 restore/test-private.py

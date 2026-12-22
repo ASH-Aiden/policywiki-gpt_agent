@@ -11,16 +11,16 @@
       "git_blob": "8b46751027ba455ed9db73c34b74943fd994ce9e"
     },
     ".github/workflows/verify-restore.yml": {
-      "bytes": 4293,
-      "git_blob": "960a8c57a59f37c219a62c91312e0f18a5fc5e8b"
+      "bytes": 4469,
+      "git_blob": "954c9cc42370c3b45bc010df3f414746c1058a91"
     },
     ".gitignore": {
-      "bytes": 170,
-      "git_blob": "f727873a6ffccacc96a3d5d868af324596cb9011"
+      "bytes": 314,
+      "git_blob": "f899f88e236a762d550d878923a253b729c92999"
     },
     "README.md": {
-      "bytes": 2066,
-      "git_blob": "95719280baa59e6d9e9532b789323456d7987fef"
+      "bytes": 2729,
+      "git_blob": "25472e403d137257432251fba59c36ef16de4090"
     },
     "kiat-policy-agent/.agents/plugins/marketplace.json": {
       "bytes": 423,
@@ -399,8 +399,8 @@
       "git_blob": "f9e927ce3bbf75a6415b361e1e302c610a3f74cb"
     },
     "restore.html": {
-      "bytes": 4496,
-      "git_blob": "8438d3fb3c954b71672e1fb03861c92906001b3c"
+      "bytes": 6196,
+      "git_blob": "d0ae7e46600c6b4ece85142656c0d38f744d82b6"
     },
     "restore/data.js": {
       "bytes": 95440,
@@ -411,20 +411,32 @@
       "git_blob": "2c705d3868610c8cf30135f562dd6f48092fdfab"
     },
     "restore/pack.js": {
-      "bytes": 6333,
-      "git_blob": "24a09f530588622e3b1794b634724424d9644382"
+      "bytes": 6369,
+      "git_blob": "ab4fbfd1d4c3a08946300b2f57a76ec613672896"
     },
     "restore/personal-interfaces.json": {
       "bytes": 6079,
       "git_blob": "04c5e6b8be8b80ca691fd3af7d6f4cbd4d177a2b"
     },
+    "restore/private-backup.js": {
+      "bytes": 11008,
+      "git_blob": "faeedbe91d5be0040ac3b0cd8da8410124b0e66a"
+    },
     "restore/test-pack.js": {
       "bytes": 3556,
       "git_blob": "4429dae9513faf4c79ea48efe5672f8577f6abe0"
     },
+    "restore/test-private.js": {
+      "bytes": 3261,
+      "git_blob": "4c514f4beec6a1ca42f6aa8735d7f5cdef831afd"
+    },
+    "restore/test-private.py": {
+      "bytes": 3258,
+      "git_blob": "591468f202c86ff5db7a428271404cf13facfb13"
+    },
     "restore/ui.js": {
-      "bytes": 1580,
-      "git_blob": "264e5847c004c62574547dd92582406f803728af"
+      "bytes": 3854,
+      "git_blob": "5dc2254390ca09465fb2e15ac5eca0b5d047b4b8"
     },
     "restore/verify.py": {
       "bytes": 8893,

@@ -10,3 +10,12 @@ run-state.json
 __pycache__/
 *.pyc
 .DS_Store
+
+# Keep all local restore inputs and outputs out of version control
+*.zip
+*.csv
+*SHA256SUMS*.txt
+original/
+memory/
+agent_files/
+KIAT-private-*/

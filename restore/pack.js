@@ -72,7 +72,7 @@ function zipKit(files) {
     return (c ^ -1) >>> 0;
   }
   for (const [path,text] of Object.entries(files)) {
-    const name = utf.encode(path), data = utf.encode(text), crc = crc32(data);
+    const name = utf.encode(path), data = text instanceof Uint8Array ? text : utf.encode(text), crc = crc32(data);
     const a = header(30), c = header(46);
     a.d(0,0x04034b50); c.d(0,0x02014b50); c.w(4,20);
     for (const [h,k] of [[a,0],[c,2]]) {
