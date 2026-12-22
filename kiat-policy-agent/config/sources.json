@@ -1,0 +1,66 @@
+{
+  "basis": "동봉 sources.md와 kiat-collect-mailings/SKILL.md를 목록화했다. 단위 묶음은 작업용이다. 기관 개편과 KDI 세부 목록은 실행 당시 공식 발행처에서 재확인해 실제 조회 단위별로 기록한다.",
+  "web": [
+    "KIET 보고서",
+    "산업통상부 보도자료 RSS",
+    "한국은행 주력산업 모니터링",
+    "한국은행 국회 업무보고",
+    "KDI 경제정보센터 경제정책정보 3종",
+    "White House 행정조치",
+    "DOE",
+    "CRS 미러에서 원발행처 추적",
+    "CSET",
+    "CSIS",
+    "ITIF",
+    "RAND",
+    "Brookings",
+    "Kearney",
+    "WTO",
+    "METI",
+    "JETRO 비즈니스단신",
+    "JETRO 지역리포트",
+    "IPA",
+    "JRI",
+    "NRI",
+    "CRIEPI",
+    "JSIM",
+    "MIIT",
+    "EU 집행위",
+    "영국 DSIT 관련 업무 후속 발행처",
+    "OECD",
+    "WEF"
+  ],
+  "mailings": [
+    "NABO",
+    "KIEP",
+    "한국은행",
+    "KDI",
+    "유럽의회"
+  ],
+  "paused": [
+    "CAICT",
+    "BCG",
+    "KPMG 재팬",
+    "EU 출판국",
+    "미 DOT RSS"
+  ],
+  "stopped": [
+    "네이버카페",
+    "NSF News",
+    "UKRI",
+    "DBT",
+    "Fraunhofer 프레스",
+    "과기일보",
+    "McKinsey"
+  ],
+  "log_fields": [
+    "수집처",
+    "경로",
+    "확인 구간(KST)",
+    "조회 시각(KST)",
+    "실제 URL 또는 메일 근거",
+    "마지막 확인 지점",
+    "확인/일부 확인/미확인",
+    "신규 건수 또는 미확인 사유"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "run_id": null,
+  "issue_date": null,
+  "collection_dates": [],
+  "published_at_kst": null,
+  "execution": "review",
+  "last_completed": null,
+  "blockers": [],
+  "observations": [],
+  "source_log": [],
+  "primary_sources": [],
+  "history": {
+    "initial": null,
+    "final": null,
+    "unread": [],
+    "prior_hwpx_exclusions": [],
+    "policywiki": null
+  },
+  "selected": {
+    "policy_brief": null,
+    "trend_watch": []
+  },
+  "replacements": [],
+  "claims": [],
+  "writing_record": null,
+  "typeset": {
+    "report": null,
+    "hwpx_input_sha256": null,
+    "pdf_pages": null,
+    "summary_page": null,
+    "watch_page": null,
+    "split_words": null,
+    "unbolded_parentheses": null,
+    "visual_review": []
+  },
+  "files": [
+    {
+      "role": "policy_brief_md",
+      "path": null,
+      "sha256": null,
+      "bytes": null,
+      "reopened": false
+    },
+    {
+      "role": "trend_watch_md",
+      "path": null,
+      "sha256": null,
+      "bytes": null,
+      "reopened": false
+    },
+    {
+      "role": "hwpx",
+      "path": null,
+      "sha256": null,
+      "bytes": null,
+      "reopened": false
+    },
+    {
+      "role": "pdf",
+      "path": null,
+      "sha256": null,
+      "bytes": null,
+      "reopened": false
+    },
+    {
+      "role": "source_register_md",
+      "path": null,
+      "sha256": null,
+      "bytes": null,
+      "reopened": false
+    }
+  ],
+  "delivery": {
+    "authorization_reference": null,
+    "profile_matches": null,
+    "already_sent": null,
+    "status": "not_attempted",
+    "sent_evidence": null,
+    "inbox_evidence": null,
+    "website_evidence": null
+  },
+  "resume_from": null
+}

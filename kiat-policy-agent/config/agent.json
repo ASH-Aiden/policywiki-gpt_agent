@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-22",
+  "name": "KIAT 산업기술 동향워치 · 검증 발행",
+  "description": "산업기술 정책자료를 수집하고 해외 원문 3건을 선정해 정책브리프 1건과 동향워치 2건을 작성합니다. 원문 대조, HWPX 조판, PDF 변환과 5개 파일 검수를 수행합니다.",
+  "model": {
+    "last_observed": "GPT-6.2 Astra",
+    "reasoning": "Max",
+    "observed_on": "2026-12-01",
+    "current_selection_verified": false
+  },
+  "channel": "ChatGPT",
+  "initial_access": "Private to me",
+  "tools": [
+    "웹 검색과 공식 원문 열람",
+    "Gmail 연결 계정의 프로필·메일·첨부 조회",
+    "클라우드 파일 읽기·쓰기와 Python 실행",
+    "PDF 전 쪽 시각 검토"
+  ],
+  "optional_tool": "Gmail 발송은 계정과 정기 발송 범위 승인 후에만 사용",
+  "marketplace": {
+    "source": "https://github.com/ASH-Aiden/policywiki-gpt_agent",
+    "path": "",
+    "plugin": "kiat-policy-publication",
+    "version": "1.0.5"
+  },
+  "skills": [
+    "kiat-manage-issue",
+    "kiat-collect-web",
+    "kiat-collect-mailings",
+    "kiat-read-sources",
+    "kiat-select-topics",
+    "kiat-write-policy-brief",
+    "kiat-write-trend-watch",
+    "kiat-verify-claims",
+    "kiat-edit-source-register",
+    "kiat-typeset-hwpx",
+    "kiat-render-pdf",
+    "kiat-check-publication",
+    "kiat-send-issue"
+  ],
+  "schedule": {
+    "enabled": false,
+    "channel": "ChatGPT",
+    "timezone": "Asia/Seoul",
+    "weekdays": [
+      "MO",
+      "TU",
+      "WE",
+      "TH",
+      "FR"
+    ],
+    "local_time": "01:00",
+    "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=1;BYMINUTE=0;BYSECOND=0",
+    "purpose": "조사 시작. 정기 발송이 승인된 경우 검수 완료 직후 1회 발송"
+  },
+  "starter_prompts": [
+    "도구를 쓰지 말고 ‘KIAT 응답 확인 완료’ 한 줄만 답하세요.",
+    "이번 회차를 검토모드로 진행하고 검수를 마친 5개 파일만 제공하세요. 발송·초안·게시·예약 변경은 하지 마세요.",
+    "최근 회차 ID와 마지막 완료 단계, 미확인 수집처 및 재개 지점을 근거와 함께 보고하세요. 새 회차를 시작하지 마세요."
+  ],
+  "source_paths": {
+    "instructions": "kiat-policy-agent/agent/instructions.md",
+    "review": "kiat-policy-agent/agent/schedule-instructions.md",
+    "scheduled": "kiat-policy-agent/agent/schedule-approved.md",
+    "editorial": "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-manage-issue/references/publication-standard.md",
+    "mail": "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-manage-issue/references/completion-mail.md",
+    "workflow": "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-manage-issue/references/cloud-operation.md",
+    "web": "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-collect-web/references/sources.md",
+    "mailings": "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-collect-mailings/SKILL.md",
+    "duplicates": "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-select-topics/references/duplicate-review.md",
+    "register": "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-edit-source-register/references/register.md",
+    "state": "kiat-policy-agent/config/run-state.example.json",
+    "settings": "kiat-policy-agent/config/settings.example.json",
+    "review_prompt": "kiat-policy-agent/examples/manual-review-prompt.md",
+    "studio": "kiat-policy-agent/agent/studio.md",
+    "handoff": "kiat-policy-agent/agent/resume.md",
+    "catalog": "kiat-policy-agent/config/sources.json"
+  }
+}

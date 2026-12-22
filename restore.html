@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>KIAT 검증 발행 에이전트 복원</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#18334b;font:16px/1.7 system-ui,'Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:860px;margin:auto;padding:48px 24px}header{border-top:5px solid #09666b;padding:26px 0 14px}
+h1,h2,p{margin:0 0 14px}h1{font-size:clamp(25px,4vw,35px);line-height:1.34;letter-spacing:-.05em}h2{font-size:20px}small{display:block;color:#09666b;font-weight:700;letter-spacing:.08em;margin-bottom:10px}
+section,form{padding:26px 30px;background:white;border:1px solid #d8e2e6;border-radius:12px;margin:16px 0}label{display:block;font-weight:650}
+select,input,button,textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid #adc1cd;color:#17354b;background:#fff;border-radius:6px;margin:6px 0 16px}
+button{cursor:pointer;font-weight:700;margin:0}button[type=submit]{background:#09666b;color:white;border-color:#09666b}button:hover{filter:brightness(.92)}
+.grid{display:grid;grid-template-columns:1fr 1.5fr;gap:16px}.actions{display:flex;gap:10px}.actions button:last-child{width:115px}
+p,li{color:#3e5365}ol{padding-left:21px;margin-bottom:0}li{padding:3px 0}code{overflow-wrap:anywhere;font-size:.9em}
+#notice,footer{font-size:14px}#notice{color:#884514}textarea{font-size:14px}footer{padding:0 4px}
+@media(max-width:600px){main{padding:24px 14px}.grid{display:block}section,form{padding:20px}.actions{flex-wrap:wrap}}
+</style>
+</head>
+<body><main>
+<header><small>KIAT &nbsp; / &nbsp; 2026.12.22</small>
+<h1>산업기술 동향워치 · 검증 발행</h1>
+<p>새 에이전트에 넣을 지침과 참조파일을 만듭니다. 먼저 검토용으로 시험한 뒤 정기 발행을 설정하세요.</p></header>
+<form id="setup" autocomplete="off">
+<h2>설정 파일 만들기</h2>
+<div class="grid">
+<label>실행 유형<select id="mode"><option value="review">검토용 · 메일 발송 안 함</option><option value="scheduled">정기 발행용 · 본인 1인</option></select></label>
+<label>연결할 Gmail 주소<input type="email" maxlength="254" autocomplete="off" spellcheck="false" id="email" placeholder="검토용은 선택 사항"></label>
+</div>
+<p id="notice" role="status">아래 안내가 바뀌지 않으면 압축을 모두 풀고 restore 폴더 옆에서 이 파일을 여세요.</p>
+<div class="actions"><button type="submit">비공개 설정 ZIP 저장</button><button type="button" id="clear">초기화</button></div></form>
+<section id="result" hidden><h2>기본 지침</h2><p id="count" role="status"></p><textarea rows="8" id="preview" aria-label="에이전트 기본 지침" readonly></textarea>
+<button type="button" id="choose">전문 선택 후 Ctrl+C로 복사</button></section>
+<section><h2>ChatGPT에 적용하는 순서</h2><ol>
+<li>관리자 화면에서 GitHub 마켓플레이스 <code>https://github.com/ASH-Aiden/policywiki-gpt_agent</code>를 가져옵니다. Path는 비우고 통합 발행 플러그인의 스킬 13개를 확인합니다.</li>
+<li>새 비공개 에이전트에 웹 검색, Gmail과 파일 실행 도구를 연결합니다. 01의 이름과 설명, 02의 기본 지침을 입력하고 <code>references</code>의 참조파일 4개를 각각 추가합니다.</li>
+<li>04의 진단과 검토를 실행합니다. 정책브리프 MD, 동향워치 MD, HWPX, PDF, 선정목록 MD를 직접 확인합니다.</li>
+<li>정기 발행을 승인했다면 정기 발행용 묶음의 02와 참조파일로 교체합니다. 같은 예약이 있는지 확인한 뒤 월~금 서울시간 01:00에 03의 내용을 적용합니다.</li></ol></section>
+<footer>이 페이지는 입력한 주소를 서버로 보내거나 브라우저 저장소에 저장하지 않습니다. 다운로드한 파일에는 주소가 들어갑니다. 비밀번호나 인증 토큰을 입력하지 마세요. 계정 인증과 예약 등록은 ChatGPT에서 진행합니다.</footer>
+<noscript>JavaScript 없이 설치하려면 kiat-policy-agent/docs/restore.md의 수동 절차를 따르세요.</noscript>
+</main><script src="restore/data.js"></script><script src="restore/pack.js"></script><script src="restore/ui.js"></script></body></html>

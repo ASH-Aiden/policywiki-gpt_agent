@@ -1,8 +1,10 @@
 # ChatGPT 클라우드 설치 안내
 
+새로 복원할 때는 [ZIP 복원 안내](restore.md)를 먼저 확인하세요. 아래는 직접 설치하는 방법입니다.
+
 이 안내는 `kiat-policy-publication` 통합 플러그인을 새 ChatGPT 환경에 설치하는 절차입니다. 기존 에이전트의 계정 연결·개인 메모리·예약을 자동 이전하는 절차가 아닙니다. 기본 실행 모드는 파일 검토용 `review`입니다.
 
-GitHub 배포 버전은 **1.0.5**이며 대상은 비공개 저장소 `ASH-Aiden/policywiki-gpt_agent`입니다. 보낸편지함 MD·PDF 대조를 포함한 운영 기준과 검증 범위는 [검증 기록](verification.md)에서 확인할 수 있습니다.
+GitHub 배포 버전은 **1.0.5**이며 대상은 저장소 `ASH-Aiden/policywiki-gpt_agent`입니다. 보낸편지함 MD·PDF 대조를 포함한 운영 기준과 검증 범위는 [검증 기록](verification.md)에서 확인할 수 있습니다.
 
 ## 1. 설치 전 준비
 

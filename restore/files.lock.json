@@ -1,0 +1,430 @@
+{
+  "schema_version": 1,
+  "format": "Git blob SHA-1 on raw bytes (LF); excludes this file",
+  "files": {
+    ".agents/plugins/marketplace.json": {
+      "bytes": 441,
+      "git_blob": "6d7762be89b580c99d27e9eba11632f11f1e54ce"
+    },
+    ".gitattributes": {
+      "bytes": 97,
+      "git_blob": "8b46751027ba455ed9db73c34b74943fd994ce9e"
+    },
+    ".gitignore": {
+      "bytes": 170,
+      "git_blob": "f727873a6ffccacc96a3d5d868af324596cb9011"
+    },
+    "README.md": {
+      "bytes": 2066,
+      "git_blob": "95719280baa59e6d9e9532b789323456d7987fef"
+    },
+    "kiat-policy-agent/.agents/plugins/marketplace.json": {
+      "bytes": 423,
+      "git_blob": "f2c98696772655dee438376820182f5ff53a965f"
+    },
+    "kiat-policy-agent/.gitignore": {
+      "bytes": 274,
+      "git_blob": "4cabc87500683d7c1cd9a88d54be520b0333b0ef"
+    },
+    "kiat-policy-agent/LICENSE.md": {
+      "bytes": 820,
+      "git_blob": "1c0ddc9f6ed68cef6052232cbbcb02f5f3ad3e5c"
+    },
+    "kiat-policy-agent/README.md": {
+      "bytes": 8618,
+      "git_blob": "cb683176c73004064b63bb08a270064eead137cd"
+    },
+    "kiat-policy-agent/THIRD_PARTY_NOTICES.md": {
+      "bytes": 10109,
+      "git_blob": "335ab1ad5b992d3d10f2594f9a89d051b40ce24a"
+    },
+    "kiat-policy-agent/agent/instructions.md": {
+      "bytes": 19806,
+      "git_blob": "edf4776134e8c01a2fdfbc0e93cd4b65c0055c2b"
+    },
+    "kiat-policy-agent/agent/reference-scripts/README.md": {
+      "bytes": 710,
+      "git_blob": "31d30ed099e24637a01e24d6ce62c4e8a0c9441a"
+    },
+    "kiat-policy-agent/agent/reference-scripts/selection.py": {
+      "bytes": 2993,
+      "git_blob": "58140ed72f92e287a4055f2b39edc821537ad1be"
+    },
+    "kiat-policy-agent/agent/reference-scripts/selection_history_institution.py": {
+      "bytes": 2648,
+      "git_blob": "a7815c16da3bf143c897eb3de76f1133ec5cba51"
+    },
+    "kiat-policy-agent/agent/resume.md": {
+      "bytes": 3773,
+      "git_blob": "576ed03545e23c52cca49d761ef8a6db06ac6eb5"
+    },
+    "kiat-policy-agent/agent/schedule-approved.md": {
+      "bytes": 10294,
+      "git_blob": "9c57e86d77ecf94e6eb6e0eb0c260e94f362c71f"
+    },
+    "kiat-policy-agent/agent/schedule-instructions.md": {
+      "bytes": 9316,
+      "git_blob": "b810f15a5890baf7e3b6d8708d05653f06107a08"
+    },
+    "kiat-policy-agent/agent/studio.md": {
+      "bytes": 3396,
+      "git_blob": "c98c3d871acab45485c55bd229aa13374a75d223"
+    },
+    "kiat-policy-agent/config/agent.json": {
+      "bytes": 3665,
+      "git_blob": "880796b7c3b58adfb15254a37d20c05426b03b40"
+    },
+    "kiat-policy-agent/config/run-state.example.json": {
+      "bytes": 1662,
+      "git_blob": "9152951efd83a1c05ef617ee4779e800a3cd5c10"
+    },
+    "kiat-policy-agent/config/settings.example.json": {
+      "bytes": 985,
+      "git_blob": "9bf4fd5f77dd8e9fcc02a4151712d6dd1e8a3126"
+    },
+    "kiat-policy-agent/config/sources.json": {
+      "bytes": 1482,
+      "git_blob": "5fb33e318642601051c5ab6383dd60b8add3c725"
+    },
+    "kiat-policy-agent/docs/restore-audit.md": {
+      "bytes": 14688,
+      "git_blob": "0242366143e286e36803558887913ebbcca191d0"
+    },
+    "kiat-policy-agent/docs/restore.md": {
+      "bytes": 10817,
+      "git_blob": "65ce55ec976bd5bfdd72d98af1de44990ec33982"
+    },
+    "kiat-policy-agent/docs/setup-chatgpt.md": {
+      "bytes": 10505,
+      "git_blob": "4d2ebad5e83df7a96f0d19f9abdf57cdef9fb9bc"
+    },
+    "kiat-policy-agent/docs/verification.md": {
+      "bytes": 13853,
+      "git_blob": "9d1f5b8f0df6b65aa103654a5558321b7231b0dd"
+    },
+    "kiat-policy-agent/examples/gmail-sent.synthetic.json": {
+      "bytes": 9750,
+      "git_blob": "bf6731575c69dca0a8d1ca359ff3ec04564cee40"
+    },
+    "kiat-policy-agent/examples/manual-review-prompt.md": {
+      "bytes": 1259,
+      "git_blob": "970c02f3f7da667f553eba98de939f3cd1d8b1e3"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/.app.json": {
+      "bytes": 99,
+      "git_blob": "b7fbade875633c0cacb288b79f8819918da3cc1e"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/.codex-plugin/plugin.json": {
+      "bytes": 1204,
+      "git_blob": "22bdb05bc2e18b435f4015fb9b529749d2220aec"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/THIRD_PARTY_NOTICES.md": {
+      "bytes": 9592,
+      "git_blob": "e7e5aee4ef899f14ef4fa25a86a37e3b00bc27a8"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/assets/icon.png": {
+      "bytes": 1812,
+      "git_blob": "1da6b2e8668f9b981c6353176afab16ef8c0e384"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/licenses/NotoSansCJK-OFL-1.1.txt": {
+      "bytes": 4301,
+      "git_blob": "d952d62c065f3f35fb83a173496e90b21525aef3"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/licenses/Paperlogy-OFL-1.1.txt": {
+      "bytes": 4380,
+      "git_blob": "d2321ba307e5e30b11618949ea735dee8418936b"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/plugin.json": {
+      "bytes": 1305,
+      "git_blob": "cb938f0df23e44d4054fae76a0d6945cb7645e30"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-check-publication/SKILL.md": {
+      "bytes": 4257,
+      "git_blob": "c771316d13c2270bbbf1bb09c6ccd89f329625f5"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-check-publication/agents/openai.yaml": {
+      "bytes": 274,
+      "git_blob": "9f4945546ef7261ed57dda6adf2e9ff30f749016"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-collect-mailings/SKILL.md": {
+      "bytes": 2187,
+      "git_blob": "f0b70ac78808771361cb8dea4d0560bec47e3e65"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-collect-mailings/agents/openai.yaml": {
+      "bytes": 274,
+      "git_blob": "7f0194719cbf893b845ff70cc7c0ad64f7b3ea73"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-collect-web/SKILL.md": {
+      "bytes": 2475,
+      "git_blob": "aa05ec548b92a0461f9c577dc982f2dd6d8ff42e"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-collect-web/agents/openai.yaml": {
+      "bytes": 268,
+      "git_blob": "efb961bba6714df4e2d2b8fa119e1580341bd9ae"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-collect-web/references/sources.md": {
+      "bytes": 1982,
+      "git_blob": "d5181b5e1c9c09548428a3d8758e3da19c441da4"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-edit-source-register/SKILL.md": {
+      "bytes": 3752,
+      "git_blob": "05ccff2c09de079a2e56796f72f3fe8f30151784"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-edit-source-register/agents/openai.yaml": {
+      "bytes": 294,
+      "git_blob": "d4f394fe176c7094c6298d49706af1f925a4e2fc"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-edit-source-register/references/register.md": {
+      "bytes": 2972,
+      "git_blob": "66634e833f2889152e099e625b6ae9e083ba056e"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-manage-issue/SKILL.md": {
+      "bytes": 5205,
+      "git_blob": "46e10c6c76c7bd2f720b132a60f0575eca4ee636"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-manage-issue/agents/openai.yaml": {
+      "bytes": 273,
+      "git_blob": "b8934aaf8283fc0d08234ea76c19e9c94337dbdc"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-manage-issue/references/cloud-operation.md": {
+      "bytes": 4037,
+      "git_blob": "db39365a728acd3c604a23e0b686837740231be0"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-manage-issue/references/completion-mail.md": {
+      "bytes": 3801,
+      "git_blob": "ae5153042a5ea3ce62a8295e57b431a77a23f6c6"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-manage-issue/references/publication-standard.md": {
+      "bytes": 13407,
+      "git_blob": "f1ed5afcffc635e8955449e8effc46469d7118f4"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-read-sources/SKILL.md": {
+      "bytes": 2436,
+      "git_blob": "51b9d691b82d2587eaff8dc66b2dd326fb6f19b7"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-read-sources/agents/openai.yaml": {
+      "bytes": 277,
+      "git_blob": "753f37d690cd3307806f3fc1421d8aaa27f44158"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/SKILL.md": {
+      "bytes": 2291,
+      "git_blob": "11e35789ea46b5cbe0400167ad065d84ee2f6ac5"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/agents/openai.yaml": {
+      "bytes": 232,
+      "git_blob": "e7e5b563da6bba978e4ec5309ee94e1327171da6"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/assets/fonts/KoPub Dotum_Pro Bold.otf": {
+      "bytes": 2123484,
+      "git_blob": "355bde1a549f7ffd690bb7afffa4b4faf41baa6c"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/assets/fonts/KoPub Dotum_Pro Light.otf": {
+      "bytes": 2120316,
+      "git_blob": "f9624ff11355c13b9f120ae65e636f774ce8fc2b"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/assets/fonts/KoPub Dotum_Pro Medium.otf": {
+      "bytes": 2144616,
+      "git_blob": "5d2022270b6e9734e7cbf28f98220cc3befc6ad5"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/assets/fonts/NotoCJK-LICENSE.txt": {
+      "bytes": 14712,
+      "git_blob": "420b42087079f0595edc4809d382e67dc2b31d38"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/assets/fonts/NotoSansCJKsc-Regular.otf.xz": {
+      "bytes": 10723600,
+      "git_blob": "0fcf5d026dc6f7ed2792b011b7ee00a192ea3143"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/assets/fonts/Paperlogy-2ExtraLight.ttf": {
+      "bytes": 1315380,
+      "git_blob": "2df6b740989b7b207fc13c0fcfcaa37ceb8d8731"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/assets/fonts/Paperlogy-7Bold.ttf": {
+      "bytes": 1307936,
+      "git_blob": "56b71ca8f566db1016ecce4bafa8ee20d2a0bf26"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/assets/fonts/Paperlogy-8ExtraBold.ttf": {
+      "bytes": 1304560,
+      "git_blob": "f94348d74762380350f73ed1797c96cee45d2326"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/scripts/hwpx2pdf.py": {
+      "bytes": 168602,
+      "git_blob": "24fc69217d481265bbd430ab63af99afdc31acf2"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-render-pdf/scripts/pdf_references.py": {
+      "bytes": 2887,
+      "git_blob": "3fe9e8f81685633353826986daddcbb1c3655cb4"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-select-topics/SKILL.md": {
+      "bytes": 4113,
+      "git_blob": "ccd4258b872d9118ea6e61dc81c285e515a4969f"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-select-topics/agents/openai.yaml": {
+      "bytes": 274,
+      "git_blob": "dae9bf988a30ab20a13185054840f524a75e2f49"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-select-topics/references/cloud_issue.schema.json": {
+      "bytes": 16260,
+      "git_blob": "49e9b08638824ddda07db771690ac798e21fc243"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-select-topics/references/duplicate-review.md": {
+      "bytes": 9649,
+      "git_blob": "81183f667d89a6fb3c772e611eef7ac0760954b3"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-select-topics/scripts/cloud_issue.py": {
+      "bytes": 29964,
+      "git_blob": "6ec9c2483d7ba82c02314e58b2becc566611c6de"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-select-topics/scripts/fixtures/synthetic_complete.json": {
+      "bytes": 7801,
+      "git_blob": "3ea4827b1ca63bd545f0aad489a156f6c2515c8b"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-select-topics/scripts/test_cloud_issue.py": {
+      "bytes": 20211,
+      "git_blob": "4e444600fd9f47cabc113104cfc01ac04ceb684c"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-send-issue/SKILL.md": {
+      "bytes": 3863,
+      "git_blob": "e11aa794dd4e93797053a5100ef7ba10fdf3ea58"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-send-issue/agents/openai.yaml": {
+      "bytes": 274,
+      "git_blob": "ed2e9293ed6e4a589e80a66cca61b1b35cb648f8"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/SKILL.md": {
+      "bytes": 2822,
+      "git_blob": "65efc6c07758c559c6d1f0d4c84049be8a5dc497"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/agents/openai.yaml": {
+      "bytes": 270,
+      "git_blob": "5de167d1fd5dce5a58abcd2a50dd085bf5617183"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/KIAT_PolicyBrief_template.hwpx": {
+      "bytes": 1435241,
+      "git_blob": "99837319f02a0a139ea3699563f62ea36eaabb2e"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/fonts/KoPub Dotum_Pro Bold.otf": {
+      "bytes": 2123484,
+      "git_blob": "355bde1a549f7ffd690bb7afffa4b4faf41baa6c"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/fonts/KoPub Dotum_Pro Light.otf": {
+      "bytes": 2120316,
+      "git_blob": "f9624ff11355c13b9f120ae65e636f774ce8fc2b"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/fonts/KoPub Dotum_Pro Medium.otf": {
+      "bytes": 2144616,
+      "git_blob": "5d2022270b6e9734e7cbf28f98220cc3befc6ad5"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/fonts/NotoCJK-LICENSE.txt": {
+      "bytes": 14712,
+      "git_blob": "420b42087079f0595edc4809d382e67dc2b31d38"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/fonts/NotoSansCJKsc-Regular.otf.xz": {
+      "bytes": 10723600,
+      "git_blob": "0fcf5d026dc6f7ed2792b011b7ee00a192ea3143"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/fonts/Paperlogy-2ExtraLight.ttf": {
+      "bytes": 1315380,
+      "git_blob": "2df6b740989b7b207fc13c0fcfcaa37ceb8d8731"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/fonts/Paperlogy-7Bold.ttf": {
+      "bytes": 1307936,
+      "git_blob": "56b71ca8f566db1016ecce4bafa8ee20d2a0bf26"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/assets/fonts/Paperlogy-8ExtraBold.ttf": {
+      "bytes": 1304560,
+      "git_blob": "f94348d74762380350f73ed1797c96cee45d2326"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/references/cloud-typesetting.md": {
+      "bytes": 3573,
+      "git_blob": "7483b8a4dcf356ccbd87f1d69320806c62b88dd9"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/references/layout.md": {
+      "bytes": 1663,
+      "git_blob": "d8317299972fa8cb304aad3aba1706b8a08688bf"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/scripts/build_kiat_hwpx.py": {
+      "bytes": 39390,
+      "git_blob": "a412dbcb073764922d953b969cbda3a0fe56672f"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/scripts/build_kiat_hwpx_two_per_page.py": {
+      "bytes": 3998,
+      "git_blob": "9b93baa692dfa3862cef41f6d0e00edace0ccba6"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/scripts/cloud_pipeline.py": {
+      "bytes": 14277,
+      "git_blob": "4b7630a5c088a6f1e7663ca1149254c8e45929d0"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/scripts/hwpx2pdf.py": {
+      "bytes": 168602,
+      "git_blob": "24fc69217d481265bbd430ab63af99afdc31acf2"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/scripts/kiat_typeset.py": {
+      "bytes": 8509,
+      "git_blob": "fde972594c66320fb77a97a65383040b58d97890"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/scripts/link_references.py": {
+      "bytes": 3177,
+      "git_blob": "d816725eb02315f6470ab132005fb9dec145e067"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/scripts/pdf_references.py": {
+      "bytes": 2887,
+      "git_blob": "3fe9e8f81685633353826986daddcbb1c3655cb4"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-verify-claims/SKILL.md": {
+      "bytes": 1735,
+      "git_blob": "9743d06e6dfc090520b5a9888d60063c27095789"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-verify-claims/agents/openai.yaml": {
+      "bytes": 274,
+      "git_blob": "f4cc74a53fdac9ff234f52b4045ec2961e9f962c"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-write-policy-brief/SKILL.md": {
+      "bytes": 2419,
+      "git_blob": "e5aa15e87520051025d88cd78acb40fab085abc6"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-write-policy-brief/agents/openai.yaml": {
+      "bytes": 299,
+      "git_blob": "849573f5b19face1a3a6cba9716a932956bbb341"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-write-trend-watch/SKILL.md": {
+      "bytes": 1921,
+      "git_blob": "903021d0bab7ea7f1412a81f5f15dcd612c0cf22"
+    },
+    "kiat-policy-agent/plugins/kiat-policy-publication/skills/kiat-write-trend-watch/agents/openai.yaml": {
+      "bytes": 292,
+      "git_blob": "f9e927ce3bbf75a6415b361e1e302c610a3f74cb"
+    },
+    "restore.html": {
+      "bytes": 4496,
+      "git_blob": "8438d3fb3c954b71672e1fb03861c92906001b3c"
+    },
+    "restore/data.js": {
+      "bytes": 95440,
+      "git_blob": "ee2327f92b2ca5a3bb7e2eba1155fce62f4b1764"
+    },
+    "restore/operating-source.json": {
+      "bytes": 35703,
+      "git_blob": "2c705d3868610c8cf30135f562dd6f48092fdfab"
+    },
+    "restore/pack.js": {
+      "bytes": 6333,
+      "git_blob": "24a09f530588622e3b1794b634724424d9644382"
+    },
+    "restore/personal-interfaces.json": {
+      "bytes": 6079,
+      "git_blob": "04c5e6b8be8b80ca691fd3af7d6f4cbd4d177a2b"
+    },
+    "restore/test-pack.js": {
+      "bytes": 3556,
+      "git_blob": "4429dae9513faf4c79ea48efe5672f8577f6abe0"
+    },
+    "restore/ui.js": {
+      "bytes": 1580,
+      "git_blob": "264e5847c004c62574547dd92582406f803728af"
+    },
+    "restore/verify.py": {
+      "bytes": 8893,
+      "git_blob": "30198637dc51b980cab142eb42abe157d47b1079"
+    }
+  }
+}

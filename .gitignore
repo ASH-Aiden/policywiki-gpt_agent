@@ -1,0 +1,12 @@
+# Local restore output and private data
+KIAT-private-*.zip
+private/
+settings.json
+run-state.json
+.env
+.env.*
+*credentials*.json
+*token*.json
+__pycache__/
+*.pyc
+.DS_Store
