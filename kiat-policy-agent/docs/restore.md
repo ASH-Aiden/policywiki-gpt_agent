@@ -78,3 +78,7 @@ python restore/verify.py --snapshot
 - `--preflight`는 동봉 파이프라인을 두 렌더러 경로에서 실행한다. 실행환경에 lxml, ReportLab, fontTools, Pillow, PyMuPDF가 필요하다. 이 검사는 패키지를 설치하지 않는다. 실제 회차의 생성·직접 PDF·시각 검수는 [조판 실행 안내](../plugins/kiat-policy-publication/skills/kiat-typeset-hwpx/references/cloud-typesetting.md)를 따른다.
 - `--snapshot`은 검증 후 `kiat-policy-agent/private/masked-reference/`에 운영판 대조용 ZIP과 HWPX 내부 37개 파일을 복원한다. 기존 폴더가 있으면 덮어쓰지 않는다. 이 ZIP은 주소를 무효 예시값으로 바꾼 비교 자료로만 사용한다. 새 설치에는 저장소 통합판을 사용한다.
 - 오류가 나면 실패 경로와 같은 커밋의 ZIP을 대조한다. 임의로 검사값을 변경하거나 원고·메일 증거로 모의 입력을 사용하지 않는다.
+
+## 7. GitHub에서 내려받은 상태로 다시 검사하기
+
+Actions에서 **KIAT offline restore checks**를 선택해 원하는 브랜치의 Run workflow를 실행한다. [검사 정의](../../.github/workflows/verify-restore.yml)가 추가되거나 바뀔 때도 같은 검사를 수행한다. 저장소 읽기 권한으로 해당 리비전을 가져와 모의 설정 ZIP 생성과 Python 기본 검사, Noto OTF·참조판 복원을 실행한다. 실제 Gmail, 예약, 외부 게시, 원고 조판을 호출하거나 회차 결과물을 업로드하지 않는다. `--preflight`는 실제 실행환경에서 별도로 확인한다.

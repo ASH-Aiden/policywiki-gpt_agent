@@ -1,0 +1,22 @@
+name: KIAT offline restore checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-restore.yml"
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the exact revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Exercise review and scheduled ZIP generation with dummy inputs
+        run: node restore/test-pack.js
+      - name: Verify repository, HWPX, fonts, reference reconstruction and selection tests
+        run: python3 restore/verify.py --snapshot
